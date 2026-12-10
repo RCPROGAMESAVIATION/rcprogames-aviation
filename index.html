@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC PRO GAMES AVIATION</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: transparent;
+  font-family: Arial, sans-serif;
+  color: white;
+}
+
+.overlay {
+  position: fixed;
+  bottom: 25px;
+  left: 2%;
+  width: 96%;
+  background: rgba(8, 17, 32, 0.94);
+  border-left: 5px solid #e5b84b;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px #0008;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  gap: 12px;
+}
+
+.brand {
+  font-size: 13px;
+  color: #e5b84b;
+  font-weight: bold;
+}
+
+.live {
+  background: #c92323;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.airline {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.details {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #14243a;
+  font-size: 13px;
+  gap: 10px;
+}
+
+.route {
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.ticker {
+  background: #bd202b;
+  padding: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.ticker span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: move 18s linear infinite;
+}
+
+@keyframes move {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+  <div class="top">
+    <div class="live">LIVE</div>
+    <div>
+      <div class="brand">✈ RC PRO GAMES AVIATION</div>
+      <div class="airline" id="airline">AIRLINE NAME</div>
+    </div>
+  </div>
+
+  <div class="details">
+    <div>
+      FROM
+      <div class="route" id="from">—</div>
+    </div>
+
+    <div>
+      TO
+      <div class="route" id="to">—</div>
+    </div>
+
+    <div>
+      AIRCRAFT
+      <div class="route" id="aircraft">—</div>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <span>
+      RC PRO GAMES AVIATION | GLOBAL AIRCRAFT
+      SPOTTING | TAKEOFFS | LANDINGS | AIRCRAFT
+      WATCHING | WELCOME AVIATION LOVERS
+    </span>
+  </div>
+
+</div>
+
+<script>
+const flight = {
+  airline: "AIRLINE NAME",
+  from: "DEPARTURE",
+  to: "DESTINATION",
+  aircraft: "AIRCRAFT MODEL"
+};
+
+document.getElementById("airline").textContent = flight.airline;
+document.getElementById("from").textContent = flight.from;
+document.getElementById("to").textContent = flight.to;
+document.getElementById("aircraft").textContent = flight.aircraft;
+</script>
+
+</body>
+</html>
