@@ -356,7 +356,7 @@ async function update(){
 
   show("flight",call);
 
-  show("aircraft",p.t||"Unknown");
+  show("aircraft",p.t || p.desc || p.r || "Aircraft Type Unavailable");
 
   show("altitude",
    typeof p.alt_baro==="number"
