@@ -197,14 +197,26 @@ body{
    <div class="value" id="heading">--</div>
   </div>
 
- </div>
+  <div class="ticker">
 
- <div class="ticker">
+ 
   <span id="ticker">
    RC PRO GAMES AVIATION | GLOBAL AIRCRAFT SPOTTING |
    TAKEOFFS | LANDINGS
   </span>
  </div>
+
+<div style="display:flex;justify-content:space-between;background:#10243b;padding:12px;margin-top:8px;border-radius:6px;color:white;">
+
+  <div>
+    <small style="color:#f5b84b;">FROM</small>
+    <div id="origin">Searching...</div>
+  </div>
+
+  <div style="text-align:right;">
+    <small style="color:#f5b84b;">TO</small>
+    <div id="destination">Searching...</div>
+  </div>
 
 </div>
 
@@ -352,9 +364,27 @@ async function update(){
    call="UNKNOWN";
   }
 
-  setAirline(call);
-
   show("flight",call);
+
+  let routeRes = await fetch(
+  "https://api.adsbdb.com/v0/callsign/" + encodeURIComponent(call)
+);
+
+let routeData = await routeRes.json();
+
+let route = routeData?.response?.flightroute;
+
+show("origin",
+  route?.origin?.municipality ||
+  route?.origin?.name ||
+  "Not Available"
+);
+
+show("destination",
+  route?.destination?.municipality ||
+  route?.destination?.name ||
+  "Not Available"
+);
 
   show("aircraft",p.t || p.desc || p.r || "Aircraft Type Unavailable");
 
