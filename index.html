@@ -185,7 +185,14 @@ body{
 
     <div class="live">● LIVE</div>
   </div>
-
+<div style="padding:10px 12px;background:#0d202b">
+  <div style="font-size:11px;color:#e5b84b;font-weight:bold;margin-bottom:6px">
+    SELECT AIRCRAFT
+  </div>
+  <select id="aircraftSelect" style="width:100%;padding:9px;background:#14243a;color:white;border:1px solid #e5b84b;border-radius:5px">
+    <option value="">SEARCHING AIRCRAFT...</option>
+  </select>
+</div>
   <div class="details">
     <div class="item">
       <div class="label">FLIGHT</div>
@@ -369,7 +376,43 @@ async function update(){
       distance(a.lat,a.lon)-distance(b.lat,b.lon)
     );
 
-    const p = planes[0];
+    const selector = document.getElementById("aircraftSelect");
+
+if (selector) {
+  const previousSelection = selector.value;
+
+  selector.innerHTML = "";
+
+  planes.forEach((plane) => {
+    const option = document.createElement("option");
+    option.value = plane.hex;
+
+    const callSign = (plane.flight || plane.hex || "UNKNOWN").trim();
+    const aircraftType = plane.t || plane.desc || "Aircraft";
+    const altitude = typeof plane.alt_baro === "number"
+      ? Math.round(plane.alt_baro) + " ft"
+      : "Altitude N/A";
+
+    option.textContent = callSign + " · " + aircraftType + " · " + altitude;
+    selector.appendChild(option);
+  });
+
+  if (previousSelection) {
+    selector.value = previousSelection;
+
+    if (!planes.some(plane => plane.hex === previousSelection)) {
+      show("airlineName", "SELECTED AIRCRAFT SIGNAL LOST");
+      show("airlineCode", "PLEASE SELECT ANOTHER AIRCRAFT");
+      return;
+    }
+  } else {
+    selector.value = planes[0].hex;
+  }
+}
+
+const p = planes.find(plane =>
+  plane.hex === (selector ? selector.value : "")
+) || planes[0];if (selector) selector.onchange = () => update();
 
     const call = (p.flight || "").trim().toUpperCase()
       || "UNKNOWN";
