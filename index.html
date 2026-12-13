@@ -128,34 +128,18 @@ const airlineAliases={
  CSZ:"Shenzhen Airlines",ZH:"Shenzhen Airlines",HVN:"Vietnam Airlines",VN:"Vietnam Airlines"
 };
 
-/* Wikipedia's page summary supplies the airline article's lead image.
-   The logo is shown only when the source returns an image; otherwise show a code badge. */
-const wikiTitles={
- "Air India":"Air India","IndiGo":"IndiGo","SpiceJet":"SpiceJet","Emirates":"Emirates (airline)",
- "Qatar Airways":"Qatar Airways","Etihad Airways":"Etihad Airways","Turkish Airlines":"Turkish Airlines",
- "Singapore Airlines":"Singapore Airlines","British Airways":"British Airways","Lufthansa":"Lufthansa",
- "Air France":"Air France","KLM":"KLM","Ryanair":"Ryanair","Wizz Air":"Wizz Air",
- "FedEx":"FedEx","UPS":"United Parcel Service","Cathay Pacific":"Cathay Pacific",
- "All Nippon Airways":"All Nippon Airways","Japan Airlines":"Japan Airlines","Qantas":"Qantas",
- "Ethiopian Airlines":"Ethiopian Airlines","Saudia":"Saudia","Gulf Air":"Gulf Air","Oman Air":"Oman Air",
- "Malaysia Airlines":"Malaysia Airlines","China Southern Airlines":"China Southern Airlines","EVA Air":"EVA Air",
- "Asiana Airlines":"Asiana Airlines","Korean Air":"Korean Air","United Airlines":"United Airlines",
- "Delta Air Lines":"Delta Air Lines","American Airlines":"American Airlines","Air Canada":"Air Canada",
- "JetBlue":"JetBlue","Southwest Airlines":"Southwest Airlines","ITA Airways":"ITA Airways",
- "Iberia":"Iberia","TAP Air Portugal":"TAP Air Portugal","Finnair":"Finnair",
- "Scandinavian Airlines":"Scandinavian Airlines","Austrian Airlines":"Austrian Airlines",
- "Swiss International Air Lines":"Swiss International Air Lines","LOT Polish Airlines":"LOT Polish Airlines",
- "Royal Jordanian":"Royal Jordanian","Middle East Airlines":"Middle East Airlines",
- "Pakistan International Airlines":"Pakistan International Airlines","AirAsia":"AirAsia",
- "Vueling":"Vueling","easyJet":"EasyJet","WestJet":"WestJet","flydubai":"Flydubai",
- "Air Arabia":"Air Arabia","South African Airways":"South African Airways","Kenya Airways":"Kenya Airways",
- "Thai Airways":"Thai Airways","Philippine Airlines":"Philippine Airlines","Air China":"Air China",
- "China Eastern Airlines":"China Eastern Airlines","Shenzhen Airlines":"Shenzhen Airlines",
- "Vietnam Airlines":"Vietnam Airlines"
+/* Curated logo-only assets from Wikimedia Commons. No airline article photos are used.
+   Airlines without a verified logo asset intentionally keep their code badge. */
+const airlineLogoFiles={
+ "Air India":"Air_India_2023.svg",
+ "IndiGo":"IndiGo_Airlines_logo.svg",
+ "Singapore Airlines":"Singapore_Airlines_Logo.svg",
+ "Turkish Airlines":"Turkish_Airlines_logo_2019.svg",
+ "Emirates":"Emirates_Logo.svg",
+ "Qatar Airways":"Qatar_Airways_logo.svg",
+ "EVA Air":"Logo_EVA_Air.svg"
 };
 const airlineLogoCache=new Map();
-const airlineLogoPending=new Map();
-
 function canonicalAirline(code, airline, callsign){
  const candidates=[airline,code,prefixOf(callsign)].filter(Boolean)
   .map(v=>String(v).trim().toUpperCase());
@@ -167,43 +151,17 @@ function canonicalAirline(code, airline, callsign){
 function airlineBadgeMarkup(code, airline, callsign){
  const canonical=canonicalAirline(code,airline,callsign);
  const initials=(String(code||prefixOf(callsign)||"AIR").trim().slice(0,4)||"AIR");
- const key=canonical||initials;
- const cached=airlineLogoCache.get(key);
- if(cached){
-  return `<div class="logo"><img src="${esc(cached)}" alt="${esc(canonical)} logo"><span class="logo-fallback">${esc(initials)}</span></div>`;
+ const file=airlineLogoFiles[canonical];
+ if(!file){
+  return `<div class="logo"><span class="logo-fallback" style="display:grid">${esc(initials)}</span></div>`;
  }
- return `<div class="logo" data-airline-logo="${esc(key)}" data-wiki-title="${esc(wikiTitles[canonical]||"")}">
-  <span class="logo-fallback" style="display:grid">${esc(initials)}</span></div>`;
+ const src="https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file);
+ return `<div class="logo"><img src="${src}" alt="${esc(canonical)} official logo" loading="lazy"
+  onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+  <span class="logo-fallback">${esc(initials)}</span></div>`;
 }
-async function fetchWikipediaAirlineImage(title){
- const url="https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replaceAll(" ","_"));
- const response=await fetch(url,{headers:{"Accept":"application/json"}});
- if(!response.ok)throw new Error("Wikipedia summary HTTP "+response.status);
- const data=await response.json();
- if(data.type!=="standard")return null;
- return data.originalimage?.source||data.thumbnail?.source||null;
-}
-async function hydrateAirlineLogos(){
- const nodes=[...document.querySelectorAll("[data-airline-logo]")];
- await Promise.all(nodes.map(async node=>{
-  const key=node.dataset.airlineLogo,title=node.dataset.wikiTitle;
-  if(!title)return;
-  try{
-   let promise=airlineLogoPending.get(key);
-   if(!promise){
-    promise=fetchWikipediaAirlineImage(title);
-    airlineLogoPending.set(key,promise);
-   }
-   const image=await promise;
-   if(!image)return;
-   airlineLogoCache.set(key,image);
-   const img=document.createElement("img");
-   img.src=image;img.alt=key+" logo";img.loading="lazy";
-   img.onerror=()=>{img.remove();};
-   node.replaceChildren(img);
-  }catch(e){/* Keep the airline-code badge if a logo cannot be retrieved. */}
- }));
-}
+function hydrateAirlineLogos(){ /* curated static logo assets load with each card */ }
+
 const types={
  A20N:"AIRBUS A320NEO",A21N:"AIRBUS A321NEO",A320:"AIRBUS A320",
  A321:"AIRBUS A321",A319:"AIRBUS A319",A333:"AIRBUS A330-300",
