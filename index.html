@@ -21,7 +21,7 @@ h3{color:#65dcff;font-size:14px;margin:17px 2px 9px}
 .plane{background:linear-gradient(145deg,#112c42,#071521);border:1px solid #28516c;border-radius:12px;padding:13px;min-width:0}
 .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .identity{display:flex;gap:9px;align-items:center;min-width:0}
-.logo{width:43px;height:43px;flex:0 0 43px;border-radius:9px;background:#07547a;display:grid;place-items:center;font-weight:bold;color:#fff;font-size:12px;border:1px solid #51cfff}
+.logo{width:52px;height:52px;flex:0 0 52px;border-radius:9px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid #51cfff;padding:4px}.logo img{width:100%;height:100%;object-fit:contain}.logo-fallback{display:none;width:100%;height:100%;place-items:center;background:#07547a;color:#fff;font-size:12px;font-weight:bold;border-radius:5px}
 .airline{font-size:14px;font-weight:bold;overflow-wrap:anywhere}.flight{font-size:12px;color:#61dfff;margin-top:5px}
 .type{font-size:10px;background:#15516e;padding:6px;border-radius:5px;text-align:center}
 .details{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
@@ -84,6 +84,75 @@ const airlineMap={
  QFA:"QANTAS",ETH:"ETHIOPIAN AIRLINES",SVA:"SAUDIA",GFA:"GULF AIR",
  OMA:"OMAN AIR",MAS:"MALAYSIA AIRLINES",CSN:"CHINA SOUTHERN"
 };
+
+/* Airline website domains used to retrieve each airline's published site icon.
+   If no icon is available, the airline code is shown instead. */
+const airlineDomains={
+ AIC:"airindia.com",AI:"airindia.com","AIR INDIA":"airindia.com",
+ IGO:"goindigo.in","6E":"goindigo.in",INDIGO:"goindigo.in","INDIGO AIRLINES":"goindigo.in",
+ SEJ:"spicejet.com","SG":"spicejet.com",SPICEJET:"spicejet.com",
+ VTI:"airindia.com","UK":"airindia.com",VISTARA:"airindia.com",
+ UAE:"emirates.com","EK":"emirates.com",EMIRATES:"emirates.com",
+ QTR:"qatarairways.com","QR":"qatarairways.com","QATAR AIRWAYS":"qatarairways.com",
+ ETD:"etihad.com","EY":"etihad.com","ETIHAD AIRWAYS":"etihad.com",
+ THY:"turkishairlines.com","TK":"turkishairlines.com","TURKISH AIRLINES":"turkishairlines.com",
+ SIA:"singaporeair.com","SQ":"singaporeair.com","SINGAPORE AIRLINES":"singaporeair.com",
+ BAW:"britishairways.com","BA":"britishairways.com","BRITISH AIRWAYS":"britishairways.com",
+ DLH:"lufthansa.com","LH":"lufthansa.com","LUFTHANSA":"lufthansa.com",
+ AFR:"airfrance.com","AF":"airfrance.com","AIR FRANCE":"airfrance.com",
+ KLM:"klm.com","KL":"klm.com",RYR:"ryanair.com","FR":"ryanair.com",RYANAIR:"ryanair.com",
+ WZZ:"wizzair.com","W6":"wizzair.com",WIZZ:"wizzair.com",
+ FDX:"fedex.com","FX":"fedex.com",FEDEX:"fedex.com",
+ UPS:"ups.com","5X":"ups.com",
+ CPA:"cathaypacific.com","CX":"cathaypacific.com","CATHAY PACIFIC":"cathaypacific.com",
+ ANA:"ana.co.jp","NH":"ana.co.jp","ALL NIPPON AIRWAYS":"ana.co.jp",
+ JAL:"jal.com","JL":"jal.com","JAPAN AIRLINES":"jal.com",
+ QFA:"qantas.com","QF":"qantas.com",QANTAS:"qantas.com",
+ ETH:"ethiopianairlines.com","ET":"ethiopianairlines.com",
+ SVA:"saudia.com","SV":"saudia.com",SAUDIA:"saudia.com",
+ GFA:"gulfair.com","GF":"gulfair.com","GULF AIR":"gulfair.com",
+ OMA:"omanair.com","WY":"omanair.com","OMAN AIR":"omanair.com",
+ MAS:"malaysiaairlines.com","MH":"malaysiaairlines.com",
+ CSN:"csair.com","CZ":"csair.com","CHINA SOUTHERN":"csair.com",
+ EVA:"evaair.com","BR":"evaair.com","EVA AIR":"evaair.com",
+ AAR:"flyasiana.com","OZ":"flyasiana.com",
+ KAL:" koreanair.com","KE":"koreanair.com",
+ UAL:"united.com","UA":"united.com","UNITED AIRLINES":"united.com",
+ DAL:"delta.com","DL":"delta.com","DELTA AIR LINES":"delta.com",
+ AAL:"aa.com","AA":"aa.com","AMERICAN AIRLINES":"aa.com",
+ ACA:"aircanada.com","AC":"aircanada.com",
+ AFR:"airfrance.com","JBU":"jetblue.com","B6":"jetblue.com",
+ SWA:"southwest.com","WN":"southwest.com",
+ AZA:"ita-airways.com","AZ":"ita-airways.com",
+ IBE:"iberia.com","IB":"iberia.com",
+ TAP:"flytap.com","TP":"flytap.com",
+ FIN:"finnair.com","AY":"finnair.com",
+ SAS:"flysas.com","SK":"flysas.com",
+ AUA:"austrian.com","OS":"austrian.com",
+ SWR:"swiss.com","LX":"swiss.com",
+ LOT:"lot.com","LO":"lot.com",
+ RJA:"rj.com","RJ":"rj.com",
+ MEA:"mea.com.lb","ME":"mea.com.lb",
+ PIA:"piac.com.pk","PK":"piac.com.pk",
+ BAW:"britishairways.com","AIQ":"airasia.com","AK":"airasia.com",
+ AXM:"airasia.com","D7":"airasia.com",
+ JAI:"jetairways.com",
+ VLG:"vueling.com","VY":"vueling.com",
+ EZY:"easyjet.com","U2":"easyjet.com",
+ WJA:"westjet.com","WS":"westjet.com",
+ FDB:"flydubai.com","FZ":"flydubai.com",
+ ABY:"airarabia.com","G9":"airarabia.com",
+ RJA:"rj.com","RJ":"rj.com",
+ SAA:"flysaa.com","SA":"flysaa.com",
+ KQA:"kenya-airways.com","KQ":"kenya-airways.com",
+ THA:"thaiairways.com","TG":"thaiairways.com",
+ PAL:"philippineairlines.com","PR":"philippineairlines.com",
+ CCA:"airchina.com","CA":"airchina.com",
+ CES:"ceair.com","MU":"ceair.com",
+ CSZ:"shenzhenair.com","ZH":"shenzhenair.com",
+ HVN:"vietnamairlines.com","VN":"vietnamairlines.com"
+};
+
 const types={
  A20N:"AIRBUS A320NEO",A21N:"AIRBUS A321NEO",A320:"AIRBUS A320",
  A321:"AIRBUS A321",A319:"AIRBUS A319",A333:"AIRBUS A330-300",
@@ -194,6 +263,24 @@ async function loadAirportDatabase(){
  }
 }
 
+
+function airlineLogoMarkup(code, airline, callsign){
+ const candidates=[code,airline,prefixOf(callsign)].filter(Boolean)
+  .map(v=>String(v).trim().toUpperCase());
+ let domain=null;
+ for(const key of candidates){if(airlineDomains[key]){domain=airlineDomains[key];break;}}
+ const initials=(String(code||"AIR").trim().slice(0,4)||"AIR");
+ if(!domain){
+  return `<div class="logo"><span class="logo-fallback" style="display:grid">${esc(initials)}</span></div>`;
+ }
+ const src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(domain)+"&sz=128";
+ return `<div class="logo">
+  <img src="${src}" alt="${esc(airline)} logo" loading="lazy"
+   onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+  <span class="logo-fallback">${esc(initials)}</span>
+ </div>`;
+}
+
 function airportInfo(source){
  if(!source)return null;
  const iata=(source.iata_code||"").trim().toUpperCase();
@@ -254,7 +341,7 @@ function card(p,route){
  const age=typeof p.seen==="number"?Math.round(p.seen)+" SEC AGO":"N/A";
  const origin=route?.origin||null,destination=route?.destination||null;
  return `<article class="plane">
-  <div class="top"><div class="identity"><div class="logo">${esc(code)}</div><div>
+  <div class="top"><div class="identity">${airlineLogoMarkup(code,airline,cs)}<div>
    <div class="airline">${esc(airline)}</div><div class="flight">${esc(cs||"FLIGHT UNKNOWN")}</div>
   </div></div><div class="type">${esc(p.t||"N/A")}</div></div>
   <div class="details">
