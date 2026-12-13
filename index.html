@@ -178,15 +178,26 @@ function selectNearest(){
  selectedHex=candidate.hex;$("aircraftSelect").value=selectedHex;lastCall="";
  updateSelected();
 }
+
 async function getRoute(call){
- if(Object.prototype.hasOwnProperty.call(routeCache,call))return routeCache[call];
- try{
-  const r=await fetch(ROUTE_API+encodeURIComponent(call));
-  if(!r.ok){routeCache[call]=null;return null}
-  const d=await r.json(),route=d.response||null;
-  routeCache[call]=route;return route;
- }catch(e){routeCache[call]=null;return null}
+  if(Object.prototype.hasOwnProperty.call(routeCache,call))return routeCache[call];
+  try{
+    const r=await fetch(ROUTE_API+encodeURIComponent(call),{cache:"no-store"});
+    if(!r.ok){routeCache[call]=null;return null}
+    const d=await r.json();
+    const route=d&&d.response?(d.response.flightroute||d.response):null;
+    if(!route||!route.origin||!route.destination){
+      routeCache[call]=null;
+      return null;
+    }
+    routeCache[call]=route;
+    return route;
+  }catch(e){
+    routeCache[call]=null;
+    return null;
+  }
 }
+
 async function updateSelected(){
  const p=planes.find(x=>x.hex===selectedHex);
  if(!selectedHex){
