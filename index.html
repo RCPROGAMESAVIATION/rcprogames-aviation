@@ -179,17 +179,29 @@ function selectNearest(){
  updateSelected();
 }
 
+
 async function getRoute(call){
-  if(Object.prototype.hasOwnProperty.call(routeCache,call))return routeCache[call];
+  if(Object.prototype.hasOwnProperty.call(routeCache,call)){
+    return routeCache[call];
+  }
   try{
-    const r=await fetch(ROUTE_API+encodeURIComponent(call),{cache:"no-store"});
-    if(!r.ok){routeCache[call]=null;return null}
+    const r=await fetch(ROUTE_API+encodeURIComponent(call),{
+      cache:"no-store"
+    });
+    if(!r.ok){
+      routeCache[call]=null;
+      return null;
+    }
     const d=await r.json();
-    const route=d&&d.response?(d.response.flightroute||d.response):null;
+    const route=d&&d.response
+      ?(d.response.flightroute||d.response)
+      :null;
+
     if(!route||!route.origin||!route.destination){
       routeCache[call]=null;
       return null;
     }
+
     routeCache[call]=route;
     return route;
   }catch(e){
@@ -197,6 +209,7 @@ async function getRoute(call){
     return null;
   }
 }
+
 
 async function updateSelected(){
  const p=planes.find(x=>x.hex===selectedHex);
@@ -238,29 +251,63 @@ async function updateSelected(){
   show("destination",to.municipality||to.name||to.iata_code||"NOT AVAILABLE");
  }
 }
+
 async function update(){
- if(busy)return;busy=true;
- try{
-  const r=await fetch(AIRCRAFT_API,{cache:"no-store"});
-  if(!r.ok)throw new Error("Feed unavailable");
-  const data=await r.json();
-  const raw=data.ac||data.aircraft||[];
-  planes=raw.filter(p=>p&&p.hex);
-  planes.sort((a,b)=>(Number(a.distance)||999)-(Number(b.distance)||999));
-  fillSelector();
-  if(!selectedHex||!planes.some(p=>p.hex===selectedHex)){
-  const candidate=planes.find(p=>p.flight&&String(p.flight).trim())||planes[0];
-  if(candidate){
-    selectedHex=candidate.hex;
-    $("#aircraftSelect").value=selectedHex;
-    lastCall="";
+  if(busy)return;
+  busy=true;
+
+  try{
+    const r=await fetch(AIRCRAFT_API,{cache:"no-store"});
+    if(!r.ok)throw new Error("Feed unavailable");
+
+    const data=await r.json();
+    const raw=data.ac||data.aircraft||[];
+
+    planes=raw.filter(p=>p&&p.hex);
+
+    // Calculate distance from the ADS-B search centre
+    const toRad=v=>v*Math.PI/180;
+    const distanceFromCentre=p=>{
+      if(typeof p.lat!=="number"||typeof p.lon!=="number")return 999999;
+      const lat1=28.6,lon1=77.3;
+      const lat2=p.lat,lon2=p.lon;
+      const dLat=toRad(lat2-lat1);
+      const dLon=toRad(lon2-lon1);
+      const a=Math.sin(dLat/2)**2+
+        Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*
+        Math.sin(dLon/2)**2;
+      return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+    };
+
+
+    planes.sort((a,b)=>distanceFromCentre(a)-distanceFromCentre(b));
+
+    fillSelector();
+
+    // Automatically choose the nearest aircraft on startup
+    // or when the selected aircraft disappears
+    if(!selectedHex||!planes.some(p=>String(p.hex)===String(selectedHex))){
+      const candidate=planes[0];
+
+      if(candidate){
+        selectedHex=candidate.hex;
+        $("aircraftSelect").value=selectedHex;
+        lastCall="";
+        routeRequest++;
+      }
+    }
+
+    await updateSelected();
+
+    show("updated","DATA SOURCE: ADS-B | AIRCRAFT: "+planes.length);
+  }catch(e){
+    setStatus("CONNECTION ERROR","warn");
+    show("updated","AIRCRAFT DATA TEMPORARILY UNAVAILABLE");
+  }finally{
+    busy=false;
   }
 }
-await updateSelected();
- }catch(e){setStatus("CONNECTION ERROR","warn");show("updated","AIRCRAFT DATA TEMPORARILY UNAVAILABLE")}
- finally{busy=false}
-}
-$("aircraftSelect").addEventListener("change",()=>{
+
  selectedHex=$("aircraftSelect").value;lastCall="";routeRequest++;updateSelected();
 });
 $("nearestBtn").addEventListener("click",selectNearest);
