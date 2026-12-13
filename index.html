@@ -248,8 +248,15 @@ async function update(){
   planes=raw.filter(p=>p&&p.hex);
   planes.sort((a,b)=>(Number(a.distance)||999)-(Number(b.distance)||999));
   fillSelector();
-  await updateSelected();
-  show("updated","DATA SOURCE: ADS-B · UPDATED "+new Date().toLocaleTimeString());
+  if(!selectedHex||!planes.some(p=>p.hex===selectedHex)){
+  const candidate=planes.find(p=>p.flight&&String(p.flight).trim())||planes[0];
+  if(candidate){
+    selectedHex=candidate.hex;
+    $("#aircraftSelect").value=selectedHex;
+    lastCall="";
+  }
+}
+await updateSelected();
  }catch(e){setStatus("CONNECTION ERROR","warn");show("updated","AIRCRAFT DATA TEMPORARILY UNAVAILABLE")}
  finally{busy=false}
 }
