@@ -33,7 +33,16 @@ h3{color:#65dcff;font-size:14px;margin:17px 2px 9px}
 @keyframes scroll{to{transform:translateX(-100%)}}
 .footer{text-align:center;color:#7694a9;font-size:10px;padding:14px;line-height:1.6}
 button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11px;font-weight:bold}
-@media(max-width:420px){body{padding:8px}.brand{font-size:15px}.stats{gap:5px}.stat strong{font-size:18px}.logo{width:56px;height:50px;flex-basis:56px}}
+
+.camera-box{margin:12px 0;background:#0b1b2a;border:1px solid #28516c;border-radius:12px;padding:12px}
+.camera-title{font-size:14px;font-weight:bold;color:#65dcff;margin-bottom:8px}
+.camera-stage{position:relative;width:100%;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9}
+#skyVideo,#skyCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#skyCanvas{pointer-events:none}
+.camera-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.camera-note{font-size:10px;color:#b4cede;line-height:1.5;margin-top:8px}
+#aiStatus{font-size:11px;color:#a7d5eb;margin-top:8px}
+\n@media(max-width:420px){body{padding:8px}.brand{font-size:15px}.stats{gap:5px}.stat strong{font-size:18px}.logo{width:56px;height:50px;flex-basis:56px}}
 </style>
 </head>
 <body>
@@ -42,7 +51,18 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
  <div class="live">🔴 LIVE</div>
 </div>
 
-<div class="stats">
+
+<div class="camera-box">
+ <div class="camera-title">🤖 AI SKY CAMERA • REAR CAMERA</div>
+ <div class="camera-stage"><video id="skyVideo" autoplay muted playsinline></video><canvas id="skyCanvas"></canvas></div>
+ <div class="camera-controls">
+  <button id="startCamera" type="button">START REAR CAMERA</button>
+  <button id="stopCamera" type="button">STOP CAMERA</button>
+ </div>
+ <div id="aiStatus">Camera बंद है। START REAR CAMERA दबाकर अनुमति दें।</div>
+ <div class="camera-note">AI कैमरे में airplane जैसी वस्तु पहचानने की कोशिश करेगा और बॉक्स दिखाएगा। दूर या बहुत छोटे विमान छूट सकते हैं। यह शुरुआती visual detection है—यह अकेले airline या flight number की पुष्टि नहीं करता।</div>
+</div>
+\n<div class="stats">
  <div class="stat"><strong id="count">0</strong><small>AIRCRAFT</small></div>
  <div class="stat"><strong id="airportCount">--</strong><small>AIRPORTS LOADED</small></div>
  <div class="stat"><strong id="updated">--</strong><small>LAST UPDATE</small></div>
@@ -373,7 +393,66 @@ function card(p,route){
  </article>`;
 }
 
-async function update(){
+
+/* Rear-camera AI object detection. This identifies the "airplane" object class only. */
+let skyStream=null, skyModel=null, skyDetecting=false, skyBusy=false;
+const skyVideo=document.getElementById("skyVideo");
+const skyCanvas=document.getElementById("skyCanvas");
+const skyCtx=skyCanvas.getContext("2d");
+const aiStatus=document.getElementById("aiStatus");
+function fitSkyCanvas(){
+ if(!skyVideo.videoWidth||!skyVideo.videoHeight)return;
+ skyCanvas.width=skyVideo.videoWidth;skyCanvas.height=skyVideo.videoHeight;
+}
+async function startSkyCamera(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("इस browser में camera API उपलब्ध नहीं है। HTTPS पर खोलें।");
+  aiStatus.textContent="Rear camera शुरू हो रहा है…";
+  skyStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+  skyVideo.srcObject=skyStream;await skyVideo.play();fitSkyCanvas();
+  aiStatus.textContent="कैमरा चालू है। AI मॉडल लोड हो रहा है…";
+  if(!skyModel){
+   if(!window.cocoSsd)throw new Error("AI model library लोड नहीं हुई। Internet connection जाँचें।");
+   skyModel=await cocoSsd.load({base:"lite_mobilenet_v2"});
+  }
+  skyDetecting=true;aiStatus.textContent="🤖 AI चालू • कैमरे में airplane खोज रहा है…";
+  detectSkyLoop();
+ }catch(e){aiStatus.textContent="CAMERA / AI ERROR: "+e.message;}
+}
+function stopSkyCamera(){
+ skyDetecting=false;
+ if(skyStream){skyStream.getTracks().forEach(t=>t.stop());skyStream=null;}
+ skyVideo.srcObject=null;skyCtx.clearRect(0,0,skyCanvas.width,skyCanvas.height);
+ aiStatus.textContent="कैमरा बंद है।";
+}
+async function detectSkyLoop(){
+ if(!skyDetecting||skyBusy)return;
+ if(skyVideo.readyState>=2&&skyModel){
+  skyBusy=true;
+  try{
+   fitSkyCanvas();
+   const predictions=await skyModel.detect(skyVideo,12,0.35);
+   skyCtx.clearRect(0,0,skyCanvas.width,skyCanvas.height);
+   const aircraft=predictions.filter(p=>p.class==="airplane");
+   skyCtx.lineWidth=Math.max(2,skyCanvas.width/400);
+   skyCtx.strokeStyle="#00e5ff";skyCtx.fillStyle="#00e5ff";
+   skyCtx.font="bold "+Math.max(14,skyCanvas.width/55)+"px Arial";
+   aircraft.forEach(p=>{
+    const [x,y,w,h]=p.bbox;skyCtx.strokeRect(x,y,w,h);
+    const label="AIRPLANE "+Math.round(p.score*100)+"%";
+    skyCtx.fillText(label,Math.max(2,x),Math.max(18,y-6));
+   });
+   aiStatus.textContent=aircraft.length?
+    "✈ "+aircraft.length+" airplane detection(s) • confidence "+Math.round(Math.max(...aircraft.map(p=>p.score))*100)+"%":
+    "AI चालू • अभी airplane detect नहीं हुआ। दूर का छोटा विमान पहचान में न आए।";
+  }catch(e){aiStatus.textContent="AI detection error: "+e.message;}
+  finally{skyBusy=false;}
+ }
+ if(skyDetecting)setTimeout(detectSkyLoop,900);
+}
+document.getElementById("startCamera").addEventListener("click",startSkyCamera);
+document.getElementById("stopCamera").addEventListener("click",stopSkyCamera);
+\nasync function update(){
  if(busy)return;busy=true;
  const status=document.getElementById("status");
  try{
