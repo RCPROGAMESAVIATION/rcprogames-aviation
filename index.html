@@ -1,318 +1,260 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RC PRO GAMES AVIATION | LIVE AIRPORT TV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC PRO GAMES AVIATION LIVE</title>
 <style>
-:root{--gold:#e8bd58;--navy:#061426;--blue:#102b49;--line:#31516f;--white:#f7f9fc}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;min-height:100%;background:transparent;color:var(--white);font-family:Arial,Helvetica,sans-serif}
-.panel{position:fixed;left:2%;bottom:14px;width:96%;overflow:hidden;border:1px solid #42617e;border-left:5px solid var(--gold);border-radius:10px;background:linear-gradient(112deg,rgba(4,17,33,.97),rgba(17,46,74,.97) 60%,rgba(5,20,38,.97));box-shadow:0 5px 24px #000b;animation:panelIn .8s cubic-bezier(.2,.8,.2,1) both}
-@keyframes panelIn{from{opacity:0;transform:translateY(35px)}to{opacity:1;transform:translateY(0)}}
-.topline{height:3px;background:linear-gradient(90deg,var(--gold),#fff0a8,var(--gold));background-size:200% 100%;animation:shine 4s linear infinite}
-@keyframes shine{to{background-position:200% 0}}
-.header{display:flex;align-items:center;gap:12px;padding:12px 14px 10px}
-.brandmark{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid #8a7139;border-radius:7px;color:var(--gold);font-size:22px;background:#091a2c}
-.brand{font-size:9px;color:var(--gold);font-weight:800;letter-spacing:1.2px;margin-bottom:6px}
-.airline{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-.logo,.fallback{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:6px;padding:4px;flex:0 0 48px}
-.fallback{display:flex;align-items:center;justify-content:center;color:#10243a;font-size:14px;font-weight:900}
-.identity{min-width:0}
-.name{font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.code{font-size:9px;color:#bdcce0;margin-top:4px;letter-spacing:.6px}
-.live{margin-left:auto;padding:7px 9px;border-radius:4px;background:#9e2525;font-size:9px;font-weight:800;white-space:nowrap;letter-spacing:.5px}
-.live.ok{background:#126746}.live.warn{background:#8a5b13}
-.pulse{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
-.selector{display:flex;align-items:center;gap:8px;padding:0 14px 10px}
-.selector-wrap{min-width:0;flex:1}
-.selector label{display:block;color:var(--gold);font-size:8px;font-weight:800;letter-spacing:1px;margin-bottom:4px}
-select{width:100%;min-width:0;padding:9px 10px;background:#10243b;color:#fff;border:1px solid #9a7c3d;border-radius:4px;font-size:11px}
-.smallbtn{border:1px solid #9a7c3d;background:#172f49;color:#f5d88e;border-radius:4px;padding:9px 10px;font-size:9px;font-weight:800;white-space:nowrap}
-.route{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:linear-gradient(90deg,#081a2d,#102b46,#081a2d);border-top:1px solid #263f58;border-bottom:1px solid #263f58}
-.routebox{flex:1;min-width:0;animation:routeIn .65s ease both}
-.routebox:last-child{text-align:right;animation-delay:.12s}
-@keyframes routeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.caption{font-size:8px;color:var(--gold);font-weight:800;letter-spacing:1.2px;margin-bottom:4px}
-.city{font-size:17px;font-weight:800;overflow-wrap:anywhere;line-height:1.1}
-.arrow{font-size:22px;color:var(--gold);flex:0 0 auto;animation:arrowGlow 2s infinite}
-@keyframes arrowGlow{50%{transform:translateX(4px);text-shadow:0 0 9px #e8bd58}}
-.details{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:11px 14px;background:rgba(14,36,59,.96)}
-.item{min-width:0;border-right:1px solid #2c455e;padding-right:5px}
-.item:last-child{border:0}
-.label{font-size:8px;color:#aabbd0;margin-bottom:4px;letter-spacing:.6px}
-.value{font-size:11px;font-weight:800;overflow-wrap:anywhere}
-.ticker{display:flex;align-items:center;gap:8px;background:#030d1b;padding:7px 0;overflow:hidden;border-top:1px solid #263f58}
-.ticker-tag{flex:0 0 auto;background:var(--gold);color:#07182a;font-size:8px;font-weight:900;padding:4px 7px;margin-left:9px;letter-spacing:.7px}
-.ticker-window{min-width:0;overflow:hidden;white-space:nowrap;flex:1}
-.ticker span{display:inline-block;padding-left:100%;animation:move 24s linear infinite;font-size:9px;font-weight:800;letter-spacing:.5px}
-@keyframes move{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-.footer{display:flex;justify-content:space-between;padding:5px 12px;color:#8da2b9;font-size:7px;letter-spacing:.5px;background:#061326}
-@media(max-width:520px){
- .panel{bottom:8px}.header{padding:9px 10px 8px;gap:8px}.brandmark{width:36px;height:36px;flex-basis:36px;font-size:18px}
- .logo,.fallback{width:40px;height:40px;flex-basis:40px}.name{font-size:15px}.code{font-size:8px}.live{padding:6px;font-size:8px}
- .selector{padding:0 10px 8px;gap:5px}select{font-size:10px;padding:8px 6px}.smallbtn{font-size:8px;padding:8px 6px}
- .route{padding:10px}.city{font-size:14px}.details{padding:9px 10px;gap:5px}.label{font-size:7px}.value{font-size:9px}
+body{
+ margin:0;background:#030b14;color:white;
+ font-family:Arial,sans-serif;padding:14px;
 }
-@media(max-width:360px){.details{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:9px}.item:nth-child(3){border:0}.city{font-size:12px}.name{font-size:13px}}
+.header{
+ background:linear-gradient(100deg,#06345b,#087eae);
+ padding:18px;border-radius:12px;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px;
+}
+.brand{font-size:20px;font-weight:bold}
+.live{color:#fff;font-weight:bold}
+.sub{color:#9bdfff;font-size:12px;margin-top:7px}
+.summary{
+ display:flex;gap:10px;margin:12px 0;
+}
+.stat{
+ flex:1;background:#10263a;padding:12px;
+ border-radius:9px;text-align:center;
+}
+.stat strong{display:block;font-size:23px;color:#55d9ff}
+.stat small{color:#b4c9da}
+h3{color:#55d9ff;font-size:15px}
+#aircraft{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+ gap:10px;
+}
+.plane{
+ background:linear-gradient(145deg,#102b42,#071521);
+ border:1px solid #23506b;border-radius:12px;
+ padding:14px;min-width:0;
+}
+.top{display:flex;justify-content:space-between;gap:8px}
+.airline{font-size:17px;font-weight:bold;color:#fff}
+.flight{color:#60dfff;font-size:14px;margin-top:6px}
+.badge{background:#124968;padding:6px 9px;border-radius:6px;
+ font-size:12px;height:max-content}
+.details{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:12px;margin-top:16px;
+}
+.label{color:#8eabc0;font-size:10px}
+.value{font-size:14px;font-weight:bold;margin-top:4px;
+ overflow-wrap:anywhere}
+.route{
+ margin-top:14px;padding:10px;background:#07111c;
+ border-radius:7px;color:#a9dfff;font-size:12px;
+}
+#status{font-size:12px;color:#9fc7dc;margin:12px 0}
+.ticker{
+ position:sticky;bottom:0;background:#087eae;
+ padding:12px 0;overflow:hidden;white-space:nowrap;
+ margin-top:15px;border-radius:7px;
+}
+.ticker span{
+ display:inline-block;padding-left:100%;
+ animation:scroll 35s linear infinite;
+ font-weight:bold;
+}
+@keyframes scroll{
+ from{transform:translateX(0)}
+ to{transform:translateX(-100%)}
+}
+.footer{text-align:center;color:#7295ad;font-size:11px;padding:14px}
 </style>
 </head>
 <body>
-<div class="panel">
- <div class="topline"></div>
- <div class="header">
-  <div class="brandmark">✈</div>
-  <div style="min-width:0;flex:1">
-   <div class="brand">RC PRO GAMES AVIATION · GLOBAL PLANE SPOTTING</div>
-   <div class="airline">
-    <div id="fallback" class="fallback">RC</div>
-    <img id="logo" class="logo" alt="Airline logo" hidden>
-    <div class="identity">
-     <div class="name" id="airlineName">WAITING FOR AIRCRAFT</div>
-     <div class="code" id="airlineCode">SELECT AN AIRCRAFT BELOW</div>
-    </div>
-   </div>
-  </div>
-  <div class="live warn" id="status"><i class="pulse"></i>CONNECTING</div>
- </div>
 
- <div class="selector">
-  <div class="selector-wrap">
-   <label for="aircraftSelect">SELECT AIRCRAFT IN YOUR CAMERA VIEW</label>
-   <select id="aircraftSelect"><option value="">Searching nearby aircraft…</option></select>
-  </div>
-  <button class="smallbtn" id="nearestBtn" type="button">NEAREST</button>
+<div class="header">
+ <div>
+  <div class="brand">✈ RC PRO GAMES AVIATION</div>
+  <div class="sub">GLOBAL PLANE SPOTTING • LIVE SKY TRAFFIC</div>
  </div>
+ <div class="live">● LIVE</div>
+</div>
 
- <div class="route">
-  <div class="routebox"><div class="caption">FROM / ORIGIN</div><div class="city" id="origin">NOT AVAILABLE</div></div>
-  <div class="arrow">➜</div>
-  <div class="routebox"><div class="caption">TO / DESTINATION</div><div class="city" id="destination">NOT AVAILABLE</div></div>
- </div>
+<div class="summary">
+ <div class="stat"><strong id="count">0</strong><small>AIRCRAFT</small></div>
+ <div class="stat"><strong id="updated">--</strong><small>LAST UPDATE</small></div>
+</div>
 
- <div class="details">
-  <div class="item"><div class="label">FLIGHT</div><div class="value" id="flight">--</div></div>
-  <div class="item"><div class="label">AIRCRAFT</div><div class="value" id="aircraft">--</div></div>
-  <div class="item"><div class="label">REGISTRATION</div><div class="value" id="registration">--</div></div>
-  <div class="item"><div class="label">ALTITUDE</div><div class="value" id="altitude">--</div></div>
-  <div class="item"><div class="label">SPEED</div><div class="value" id="speed">--</div></div>
-  <div class="item"><div class="label">HEADING</div><div class="value" id="heading">--</div></div>
- </div>
- <div class="ticker"><div class="ticker-tag">LIVE FLIGHT</div><div class="ticker-window"><span id="tickerText">RC PRO GAMES AVIATION | GLOBAL AIRPORT PLANE SPOTTING</span></div></div>
- <div class="footer"><span id="updated">DATA SOURCE: ADS-B · WAITING FOR DATA</span><span>RC PRO GAMES AVIATION</span></div>
+<h3>✈ ALL AIRCRAFT IN THE SKY</h3>
+<div id="status">Connecting to aircraft data...</div>
+<div id="aircraft"></div>
+
+<div class="ticker">
+ <span id="tickerText">✈ RC PRO GAMES AVIATION • LIVE SKY TRAFFIC • ALL AIRCRAFT INFORMATION ✈</span>
+</div>
+
+<div class="footer">
+ Data: ADS-B / OpenSky-compatible feed • Auto refresh: 15 seconds
 </div>
 
 <script>
-/* Logo.dev CDN Publishable Key only. Never put an sk_ Secret Key here. */
-const LOGO_TOKEN="pk_AqvcMgC8TVqcSS5_0HrT2g";
-const AIRCRAFT_API="https://dry-block-2524.ry3196718.workers.dev/";
-const ROUTE_API="https://api.adsbdb.com/v0/callsign/";
+const API="https://dry-block-2524.ry3196718.workers.dev/";
+const REFRESH=15000;
 
-const AIRLINES={
- AIC:{name:"Air India",domain:"airindia.com"},IGO:{name:"IndiGo Airlines",domain:"goindigo.in"},
- AXB:{name:"Air India Express",domain:"airindiaexpress.com"},VTI:{name:"Vistara",domain:"airvistara.com"},
- UAE:{name:"Emirates",domain:"emirates.com"},ETD:{name:"Etihad Airways",domain:"etihad.com"},
- QTR:{name:"Qatar Airways",domain:"qatarairways.com"},THY:{name:"Turkish Airlines",domain:"turkishairlines.com"},
- SIA:{name:"Singapore Airlines",domain:"singaporeair.com"},BAW:{name:"British Airways",domain:"britishairways.com"},
- DLH:{name:"Lufthansa",domain:"lufthansa.com"},AFR:{name:"Air France",domain:"airfrance.com"},
- KLM:{name:"KLM",domain:"klm.com"},UAL:{name:"United Airlines",domain:"united.com"},
- DAL:{name:"Delta Air Lines",domain:"delta.com"},AAL:{name:"American Airlines",domain:"aa.com"},
- UPS:{name:"UPS Airlines",domain:"ups.com"},FDX:{name:"FedEx Express",domain:"fedex.com"},
- BOX:{name:"Atlas Air",domain:"atlasair.com"},MAS:{name:"Malaysia Airlines",domain:"malaysiaairlines.com"},
- CPA:{name:"Cathay Pacific",domain:"cathaypacific.com"},JAL:{name:"Japan Airlines",domain:"jal.com"},
- ANA:{name:"All Nippon Airways",domain:"ana.co.jp"},QFA:{name:"Qantas",domain:"qantas.com"},
- ETH:{name:"Ethiopian Airlines",domain:"ethiopianairlines.com"},SVA:{name:"Saudia",domain:"saudia.com"},
- GFA:{name:"Gulf Air",domain:"gulfair.com"},OMA:{name:"Oman Air",domain:"omanair.com"},
- WZZ:{name:"Wizz Air",domain:"wizzair.com"},RYR:{name:"Ryanair",domain:"ryanair.com"},
- CSN:{name:"China Southern Airlines",domain:"csair.com"}
+const airlines={
+ AIC:"AIR INDIA",
+ IGO:"INDIGO",
+ SEJ:"SPICEJET",
+ VTI:"VISTARA",
+ AI:"AIR INDIA",
+ UAE:"EMIRATES",
+ QTR:"QATAR AIRWAYS",
+ ETD:"ETIHAD AIRWAYS",
+ THY:"TURKISH AIRLINES",
+ SIA:"SINGAPORE AIRLINES",
+ BAW:"BRITISH AIRWAYS",
+ DLH:"LUFTHANSA",
+ AFR:"AIR FRANCE",
+ KLM:"KLM",
+ RYR:"RYANAIR",
+ WZZ:"WIZZ AIR",
+ FDX:"FEDEX",
+ UPS:"UPS",
+ CSN:"CHINA SOUTHERN",
+ CPA:"CATHAY PACIFIC",
+ ANA:"ALL NIPPON AIRWAYS",
+ JAL:"JAPAN AIRLINES",
+ QFA:"QANTAS",
+ ETH:"ETHIOPIAN AIRLINES",
+ SVA:"SAUDIA"
 };
 
-const $=id=>document.getElementById(id);
-let planes=[],selectedHex="",routeCache={},lastCall="",busy=false,routeRequest=0;
+const aircraftTypes={
+ A20N:"AIRBUS A320NEO",
+ A21N:"AIRBUS A321NEO",
+ A320:"AIRBUS A320",
+ A321:"AIRBUS A321",
+ A319:"AIRBUS A319",
+ A333:"AIRBUS A330-300",
+ A332:"AIRBUS A330-200",
+ A359:"AIRBUS A350-900",
+ A35K:"AIRBUS A350-1000",
+ B738:"BOEING 737-800",
+ B739:"BOEING 737-900",
+ B77W:"BOEING 777-300ER",
+ B772:"BOEING 777-200",
+ B788:"BOEING 787-8",
+ B789:"BOEING 787-9",
+ B78X:"BOEING 787-10",
+ B744:"BOEING 747-400",
+ B748:"BOEING 747-8",
+ AT76:"ATR 72-600",
+ E190:"EMBRAER E190",
+ E195:"EMBRAER E195"
+};
 
-function show(id,value){$(id).textContent=(value===undefined||value===null||value==="")?"--":String(value)}
-function setStatus(message,kind){
- const el=$("status");el.innerHTML='<i class="pulse"></i>'+message;
- el.className="live "+(kind||"warn");
+function clean(v){
+ return v===undefined||v===null||v===""?"N/A":String(v);
 }
-function callOf(p){return String(p.flight||p.hex||"UNKNOWN").trim().toUpperCase()}
-function altitude(p){
- if(typeof p.alt_baro==="number")return Math.round(p.alt_baro).toLocaleString()+" ft";
- if(typeof p.alt_geom==="number")return Math.round(p.alt_geom).toLocaleString()+" ft";
- if(p.alt_baro==="ground")return "GROUND";
- return "N/A";
+function airlineName(flight){
+ const code=(flight||"").trim().toUpperCase();
+ if(!code)return "AIRLINE UNKNOWN";
+ const prefix=code.replace(/[0-9].*/,"");
+ return airlines[prefix]||"AIRLINE / OPERATOR UNKNOWN";
 }
-function resetRoute(){show("origin","NOT AVAILABLE");show("destination","NOT AVAILABLE")}
-function clearDetails(){
- ["flight","aircraft","registration","altitude","speed","heading"].forEach(id=>show(id,"--"));
- resetRoute();
+function formatAlt(v){
+ if(v==="ground")return "GROUND";
+ return typeof v==="number"?Math.round(v).toLocaleString()+" FT":clean(v);
 }
-function setAirline(name,code,domain){
- show("airlineName",name||"IDENTIFYING AIRLINE");
- show("airlineCode",code?("ICAO / "+code):"AIRLINE INFORMATION");
- $("logo").hidden=true;$("fallback").hidden=false;
- $("fallback").textContent=(code||"RC").slice(0,3);
- if(!domain||!LOGO_TOKEN.startsWith("pk_"))return;
- const img=$("logo");
- img.onload=()=>{img.hidden=false;$("fallback").hidden=true};
- img.onerror=()=>{img.hidden=true;$("fallback").hidden=false};
- img.src="https://img.logo.dev/"+domain+"?token="+encodeURIComponent(LOGO_TOKEN)+"&size=128&format=png";
+function formatSpeed(v){
+ return typeof v==="number"
+ ?Math.round(v)+" KNOTS / "+Math.round(v*1.852)+" KM/H"
+ :"N/A";
 }
-function fillSelector(){
- const s=$("aircraftSelect"),previous=selectedHex;
- s.innerHTML="";
- if(!planes.length){s.add(new Option("No aircraft currently detected",""));return}
- planes.forEach(p=>{
-  const call=callOf(p),type=p.t||p.desc||"Aircraft";
-  const text=call+" · "+type+" · "+altitude(p);
-  s.add(new Option(text,p.hex));
- });
- if(previous&&planes.some(p=>p.hex===previous))s.value=previous;
- else if(previous){s.value="";} 
- else{s.value="";}
-}
-function selectNearest(){
- if(!planes.length){setStatus("NO AIRCRAFT","warn");return}
- const candidate=planes.find(p=>p.flight&&String(p.flight).trim())||planes[0];
- selectedHex=candidate.hex;$("aircraftSelect").value=selectedHex;lastCall="";
- updateSelected();
-}
+function card(p){
+ const flight=(p.flight||"").trim();
+ const name=airlineName(flight);
+ const type=aircraftTypes[p.t]||p.t||"UNKNOWN";
+ const distance=typeof p.dst==="number"
+ ?(p.dst*1.852).toFixed(1)+" KM":"N/A";
+ const heading=typeof p.track==="number"
+ ?Math.round(p.track)+"°":"N/A";
+ const direction=typeof p.dir==="number"
+ ?Math.round(p.dir)+"°":"N/A";
+ const seen=typeof p.seen==="number"
+ ?Math.round(p.seen)+" SEC AGO":"N/A";
 
-
-async function getRoute(call){
-  if(Object.prototype.hasOwnProperty.call(routeCache,call)){
-    return routeCache[call];
-  }
-  try{
-    const r=await fetch(ROUTE_API+encodeURIComponent(call),{
-      cache:"no-store"
-    });
-    if(!r.ok){
-      routeCache[call]=null;
-      return null;
-    }
-    const d=await r.json();
-    const route=d&&d.response
-      ?(d.response.flightroute||d.response)
-      :null;
-
-    if(!route||!route.origin||!route.destination){
-      routeCache[call]=null;
-      return null;
-    }
-
-    routeCache[call]=route;
-    return route;
-  }catch(e){
-    routeCache[call]=null;
-    return null;
-  }
-}
-
-
-async function updateSelected(){
- const p=planes.find(x=>x.hex===selectedHex);
- if(!selectedHex){
-  setStatus("CHOOSE AIRCRAFT","warn");
-  show("airlineName","WAITING FOR AIRCRAFT SELECTION");
-  show("airlineCode","SELECT THE AIRCRAFT YOU ARE FILMING");
-  $("logo").hidden=true;$("fallback").hidden=false;$("fallback").textContent="RC";
-  clearDetails();show("tickerText","RC PRO GAMES AVIATION | SELECT THE AIRCRAFT IN YOUR CAMERA VIEW");
-  return;
- }
- if(!p){
-  setStatus("SIGNAL LOST","warn");
-  show("airlineName","SELECTED AIRCRAFT SIGNAL LOST");
-  show("airlineCode","SELECT ANOTHER AIRCRAFT FROM THE LIST");
-  $("logo").hidden=true;$("fallback").hidden=false;$("fallback").textContent="RC";
-  clearDetails();show("tickerText","SIGNAL LOST | PLEASE SELECT ANOTHER AIRCRAFT");
-  return;
- }
- const call=callOf(p),prefix=call.slice(0,3),known=AIRLINES[prefix];
- setStatus("LIVE ADS-B DATA","ok");
- show("flight",call);show("aircraft",p.t||p.desc||"UNKNOWN");
- show("registration",p.r||"--");show("altitude",altitude(p));
- show("speed",typeof p.gs==="number"?Math.round(p.gs)+" KTS":"--");
- show("heading",typeof p.track==="number"?Math.round(p.track)+"°":"--");
- if(call!==lastCall){lastCall=call;resetRoute();routeRequest++}
- if(known)setAirline(known.name,prefix,known.domain);
- else setAirline("IDENTIFYING AIRLINE",prefix,null);
- show("tickerText","SELECTED AIRCRAFT: "+call+" | "+(p.t||p.desc||"AIRCRAFT")+" | "+altitude(p)+" | RC PRO GAMES AVIATION · GLOBAL PLANE SPOTTING");
- const requestId=routeRequest;
- const route=await getRoute(call);
- if(requestId!==routeRequest||selectedHex!==p.hex)return;
- if(route){
-  const airline=route.airline||{},airlineCode=String(airline.icao||prefix).toUpperCase();
-  const airlineInfo=AIRLINES[airlineCode]||known;
-  setAirline(airline.name||(airlineInfo&&airlineInfo.name)||"UNKNOWN AIRLINE",airlineCode,airlineInfo&&airlineInfo.domain);
-  const from=route.origin||{},to=route.destination||{};
-  show("origin",from.municipality||from.name||from.iata_code||"NOT AVAILABLE");
-  show("destination",to.municipality||to.name||to.iata_code||"NOT AVAILABLE");
- }
+ return `
+ <article class="plane">
+  <div class="top">
+   <div>
+    <div class="airline">✈ ${name}</div>
+    <div class="flight">${flight||"FLIGHT NUMBER UNKNOWN"}</div>
+   </div>
+   <div class="badge">${clean(p.t)}</div>
+  </div>
+  <div class="details">
+   <div><div class="label">AIRCRAFT MODEL</div>
+    <div class="value">${type}</div></div>
+   <div><div class="label">REGISTRATION</div>
+    <div class="value">${clean(p.r)}</div></div>
+   <div><div class="label">ALTITUDE</div>
+    <div class="value">${formatAlt(p.alt_baro)}</div></div>
+   <div><div class="label">GROUND SPEED</div>
+    <div class="value">${formatSpeed(p.gs)}</div></div>
+   <div><div class="label">HEADING / TRACK</div>
+    <div class="value">${heading}</div></div>
+   <div><div class="label">DIRECTION</div>
+    <div class="value">${direction}</div></div>
+   <div><div class="label">DISTANCE FROM FEED CENTER</div>
+    <div class="value">${distance}</div></div>
+   <div><div class="label">DATA AGE</div>
+    <div class="value">${seen}</div></div>
+  </div>
+  <div class="route">
+   ROUTE: Departure / Destination not supplied by current data feed
+  </div>
+ </article>`;
 }
 
 async function update(){
-  if(busy)return;
-  busy=true;
+ const status=document.getElementById("status");
+ try{
+  const response=await fetch(API,{cache:"no-store"});
+  if(!response.ok)throw new Error("Server error "+response.status);
+  const data=await response.json();
+  const planes=Array.isArray(data.ac)?data.ac:[];
+  // Nearest aircraft first; all returned aircraft are displayed.
+  planes.sort((a,b)=>(a.dst??9999)-(b.dst??9999));
 
-  try{
-    const r=await fetch(AIRCRAFT_API,{cache:"no-store"});
-    if(!r.ok)throw new Error("Feed unavailable");
+  document.getElementById("aircraft").innerHTML=
+   planes.length?planes.map(card).join("")
+   :"<div class='plane'>No aircraft currently available in this feed.</div>";
 
-    const data=await r.json();
-    const raw=data.ac||data.aircraft||[];
+  document.getElementById("count").textContent=planes.length;
+  document.getElementById("updated").textContent=
+   new Date().toLocaleTimeString("en-IN");
 
-    planes=raw.filter(p=>p&&p.hex);
+  const names=planes.map(p=>
+   `${airlineName(p.flight)} ${(p.flight||"").trim()} ${p.t||""}`
+  );
+  document.getElementById("tickerText").textContent=
+   "✈ LIVE AIRCRAFT: "+(names.join("  •  ")||"NO AIRCRAFT DATA")
+   +"  •  RC PRO GAMES AVIATION  •  ";
 
-    // Calculate distance from the ADS-B search centre
-    const toRad=v=>v*Math.PI/180;
-    const distanceFromCentre=p=>{
-      if(typeof p.lat!=="number"||typeof p.lon!=="number")return 999999;
-      const lat1=28.6,lon1=77.3;
-      const lat2=p.lat,lon2=p.lon;
-      const dLat=toRad(lat2-lat1);
-      const dLon=toRad(lon2-lon1);
-      const a=Math.sin(dLat/2)**2+
-        Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*
-        Math.sin(dLon/2)**2;
-      return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-    };
-
-
-    planes.sort((a,b)=>distanceFromCentre(a)-distanceFromCentre(b));
-
-    fillSelector();
-
-    // Automatically choose the nearest aircraft on startup
-    // or when the selected aircraft disappears
-    if(!selectedHex||!planes.some(p=>String(p.hex)===String(selectedHex))){
-      const candidate=planes[0];
-
-      if(candidate){
-        selectedHex=candidate.hex;
-        $("aircraftSelect").value=selectedHex;
-        lastCall="";
-        routeRequest++;
-      }
-    }
-
-    await updateSelected();
-
-    show("updated","DATA SOURCE: ADS-B | AIRCRAFT: "+planes.length);
-  }catch(e){
-    setStatus("CONNECTION ERROR","warn");
-    show("updated","AIRCRAFT DATA TEMPORARILY UNAVAILABLE");
-  }finally{
-    busy=false;
-  }
+  status.textContent="LIVE DATA CONNECTED • "+planes.length+
+   " AIRCRAFT RECEIVED • AUTOMATIC UPDATE ENABLED";
+ }catch(error){
+  status.textContent="CONNECTION ERROR: "+error.message+
+   " • Retrying automatically...";
+ }
 }
 
- selectedHex=$("aircraftSelect").value;lastCall="";routeRequest++;updateSelected();
-});
-$("nearestBtn").addEventListener("click",selectNearest);
 update();
-setInterval(update,15000);
+setInterval(update,REFRESH);
 </script>
 </body>
 </html>
