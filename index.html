@@ -42,7 +42,8 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 .camera-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 .camera-note{font-size:10px;color:#b4cede;line-height:1.5;margin-top:8px}
 #aiStatus{font-size:11px;color:#a7d5eb;margin-top:8px}
-\n@media(max-width:420px){body{padding:8px}.brand{font-size:15px}.stats{gap:5px}.stat strong{font-size:18px}.logo{width:56px;height:50px;flex-basis:56px}}
+
+@media(max-width:420px){body{padding:8px}.brand{font-size:15px}.stats{gap:5px}.stat strong{font-size:18px}.logo{width:56px;height:50px;flex-basis:56px}}
 </style>
 </head>
 <body>
@@ -62,7 +63,8 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
  <div id="aiStatus">Camera बंद है। START REAR CAMERA दबाकर अनुमति दें।</div>
  <div class="camera-note">AI कैमरे में airplane जैसी वस्तु पहचानने की कोशिश करेगा और बॉक्स दिखाएगा। दूर या बहुत छोटे विमान छूट सकते हैं। यह शुरुआती visual detection है—यह अकेले airline या flight number की पुष्टि नहीं करता।</div>
 </div>
-\n<div class="stats">
+
+<div class="stats">
  <div class="stat"><strong id="count">0</strong><small>AIRCRAFT</small></div>
  <div class="stat"><strong id="airportCount">--</strong><small>AIRPORTS LOADED</small></div>
  <div class="stat"><strong id="updated">--</strong><small>LAST UPDATE</small></div>
@@ -452,7 +454,8 @@ async function detectSkyLoop(){
 }
 document.getElementById("startCamera").addEventListener("click",startSkyCamera);
 document.getElementById("stopCamera").addEventListener("click",stopSkyCamera);
-\nasync function update(){
+
+async function update(){
  if(busy)return;busy=true;
  const status=document.getElementById("status");
  try{
