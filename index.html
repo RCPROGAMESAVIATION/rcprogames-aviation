@@ -571,6 +571,48 @@ function stopSkyCamera(){
  recordStatus.textContent="Recording बंद है।";
  aiStatus.textContent="कैमरा बंद है।";
 }
+let compositeCanvas=null, compositeCtx=null, compositeFrame=null, compositeStream=null;
+function drawBroadcastRecording(){
+ if(!compositeCanvas||!skyVideo||skyVideo.readyState<2)return;
+ const ctx=compositeCtx,w=compositeCanvas.width,h=compositeCanvas.height;
+ ctx.drawImage(skyVideo,0,0,w,h);
+ if(skyCanvas.width&&skyCanvas.height)ctx.drawImage(skyCanvas,0,0,w,h);
+ const read=id=>document.getElementById(id)?.innerText?.trim()||"--";
+ const weather=read("weatherTemp")+"  "+read("weatherDesc");
+ const flight=read("broadcastFlight"),route=read("broadcastRoute"),type=read("broadcastType"),live=read("broadcastLive");
+ const ticker=read("broadcastTicker");
+ const y=h-116;
+ ctx.fillStyle="rgba(0,0,0,.88)";ctx.fillRect(0,y,w,78);
+ ctx.fillStyle="#159fe0";ctx.fillRect(0,y,205,78);
+ ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 17px Arial";
+ ctx.fillText("NOIDA WEATHER",102,y+20);
+ ctx.font="bold 26px Arial";ctx.fillText(weather,102,y+51);
+ ctx.textAlign="left";ctx.font="bold 18px Arial";
+ ctx.fillText("AIRLINE / FLIGHT",225,y+22);
+ ctx.fillText("ROUTE",610,y+22);
+ ctx.fillText("AIRCRAFT",900,y+22);
+ ctx.fillText("LIVE STATUS",1090,y+22);
+ ctx.font="bold 23px Arial";ctx.fillText(flight.slice(0,27),225,y+54);
+ ctx.fillText(route.slice(0,22),610,y+54);
+ ctx.fillText(type.slice(0,18),900,y+54);
+ ctx.fillText(live.slice(0,18),1090,y+54);
+ ctx.fillStyle="#bd1828";ctx.fillRect(0,h-35,w,35);
+ ctx.fillStyle="#fff";ctx.font="bold 17px Arial";
+ const brand="✈ RC PRO GAMES AVIATION  •  "+ticker;
+ ctx.fillText(brand.slice(0,115),12,h-12);
+ compositeFrame=requestAnimationFrame(drawBroadcastRecording);
+}
+function makeBroadcastRecordingStream(){
+ compositeCanvas=document.createElement("canvas");
+ compositeCanvas.width=1280;compositeCanvas.height=720;
+ compositeCtx=compositeCanvas.getContext("2d");
+ drawBroadcastRecording();
+ const videoStream=compositeCanvas.captureStream(25);
+ const audioTrack=skyStream?.getAudioTracks()?.[0];
+ if(audioTrack)videoStream.addTrack(audioTrack);
+ compositeStream=videoStream;
+ return videoStream;
+}
 function startPlaneRecording(){
  if(!skyStream){recordStatus.textContent="पहले START REAR CAMERA + MIC दबाएँ।";return;}
  if(typeof MediaRecorder==="undefined"){recordStatus.textContent="इस browser में recording support उपलब्ध नहीं है।";return;}
@@ -578,7 +620,7 @@ function startPlaneRecording(){
   recordedChunks=[];
   const mimeTypes=["video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/webm"];
   const mimeType=mimeTypes.find(t=>MediaRecorder.isTypeSupported(t))||"";
-  mediaRecorder=new MediaRecorder(skyStream,mimeType?{mimeType}:undefined);
+  const recordingStream=makeBroadcastRecordingStream();\n  mediaRecorder=new MediaRecorder(recordingStream,mimeType?{mimeType}:undefined);
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
   mediaRecorder.onstop=()=>{
    if(!recordedChunks.length){recordStatus.textContent="Recording file नहीं बना।";return;}
