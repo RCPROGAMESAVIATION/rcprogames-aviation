@@ -620,7 +620,8 @@ function startPlaneRecording(){
   recordedChunks=[];
   const mimeTypes=["video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/webm"];
   const mimeType=mimeTypes.find(t=>MediaRecorder.isTypeSupported(t))||"";
-  const recordingStream=makeBroadcastRecordingStream();\n  mediaRecorder=new MediaRecorder(recordingStream,mimeType?{mimeType}:undefined);
+  const recordingStream=makeBroadcastRecordingStream();
+  mediaRecorder=new MediaRecorder(recordingStream,mimeType?{mimeType}:undefined);
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
   mediaRecorder.onstop=()=>{
    if(!recordedChunks.length){recordStatus.textContent="Recording file नहीं बना।";return;}
