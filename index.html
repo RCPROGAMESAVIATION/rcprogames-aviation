@@ -200,6 +200,12 @@ const airlineLogoFiles={
  "KLM":"KLM_logo.svg",
  "EVA Air":"Logo_EVA_Air.svg"
 };
+const airlineLogoByIata=new Map();
+fetch("https://raw.githubusercontent.com/dotmarn/Airlines/master/passenger.min.json")
+ .then(r=>r.ok?r.json():[])
+ .then(rows=>rows.forEach(x=>{if(x.iata&&x.logo)airlineLogoByIata.set(String(x.iata).toUpperCase(),{name:x.name,url:x.logo});}))
+ .catch(()=>{});
+function globalAirlineLogo(code){return airlineLogoByIata.get(String(code||"").trim().toUpperCase())||null;}
 const airlineLogoCache=new Map();
 function canonicalAirline(code, airline, callsign){
  const candidates=[airline,code,prefixOf(callsign)].filter(Boolean)
@@ -233,7 +239,7 @@ function setRotatingHeadlines(planes,routes){
   const model=types[p.t]||p.t||"AIRCRAFT";
   const alt=typeof p.alt_baro==="number"?Math.round(p.alt_baro).toLocaleString()+" FT":"ALT N/A";
   const gs=typeof p.gs==="number"?Math.round(p.gs)+" KTS":"SPEED N/A";
-  return {p,airline,cs,origin,dest,model,alt,gs};
+  return {p,airline,cs,origin,dest,model,alt,gs,code:(route?.airline?.iata||"").toUpperCase()};
  });
  const flight=document.getElementById("broadcastFlight");
  const routeEl=document.getElementById("broadcastRoute");
@@ -258,12 +264,11 @@ function setRotatingHeadlines(planes,routes){
   if(flight)flight.textContent=item.airline+" • "+(item.cs||"FLIGHT N/A");
   const logo=document.getElementById("broadcastLogo");
   if(logo){
-   const file=airlineLogoFiles[item.airline];
+   const file=airlineLogoFiles[item.airline],globalLogo=globalAirlineLogo(item.code);
    const code=(item.cs||"AIR").replace(/[^A-Z0-9]/g,"").slice(0,3)||"AIR";
-   if(file){
-    const src="https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file);
-    logo.innerHTML='<img src="'+src+'" alt="'+item.airline+' logo" onerror="this.parentNode.innerHTML=\'<span class=&quot;broadcast-airline-code&quot;>'+code+'</span>\'">';
-   }else logo.innerHTML='<span class="broadcast-airline-code">'+code+'</span>';
+   const src=globalLogo?.url||(file?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file):"");
+   if(src)logo.innerHTML='<img src="'+src+'" alt="'+item.airline+' logo" onerror="this.parentNode.innerHTML=\\'<span class=&quot;broadcast-airline-code&quot;>'+code+'</span>\\'">';
+   else logo.innerHTML='<span class="broadcast-airline-code">'+code+'</span>';
   }
   if(routeEl)routeEl.textContent=item.origin+" → "+item.dest;
   if(typeEl)typeEl.textContent=item.model;
@@ -285,11 +290,13 @@ function setRotatingHeadlines(planes,routes){
      const otherIndex=(currentHeadlineIndex+1)%items.length;
      const other=items[otherIndex];
      const line="✈ "+other.airline+" • "+(other.cs||"FLIGHT N/A")+" • "+other.origin+" → "+other.dest+" • "+other.model+" • "+other.alt+" • "+other.gs;
-     const file=airlineLogoFiles[other.airline];
+     const file=airlineLogoFiles[other.airline],globalLogo=globalAirlineLogo(other.code);
      const code=(other.cs||"AIR").replace(/[^A-Z0-9]/g,"").slice(0,3)||"AIR";
-     const logo=file
-      ? '<img class="broadcast-ticker-logo" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'" alt="'+esc(other.airline)+' logo" onerror="this.outerHTML=\'<span class=&quot;broadcast-ticker-code&quot;>'+code+'</span>\'">'
+     const src=globalLogo?.url||(file?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file):"");
+     const logo=src
+      ? '<img class="broadcast-ticker-logo" src="'+src+'" alt="'+esc(other.airline)+' logo" onerror="this.outerHTML=\\'<span class=&quot;broadcast-ticker-code&quot;>'+code+'</span>\\'">'
       : '<span class="broadcast-ticker-code">'+code+'</span>';
+
      ticker.innerHTML=logo+'<span>'+esc(line)+'</span>';
     }
     ticker.style.opacity="1";
