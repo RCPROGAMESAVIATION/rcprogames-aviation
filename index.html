@@ -124,7 +124,7 @@ const API="https://dry-block-2524.ry3196718.workers.dev/";
 const ROUTE_API="https://api.adsbdb.com/v0/callsign/";
 const AIRPORTS_CSV="https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv";
 const COUNTRIES_CSV="https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/countries.csv";
-const REFRESH=60000;
+const REFRESH=15000;
 const DB_REFRESH=24*60*60*1000;
 
 const routeCache=new Map();
@@ -476,7 +476,7 @@ async function getRoute(cs){
  const old=routeCache.get(cs);
  if(old&&Date.now()-old.time<1800000)return old.data;
  try{
-  const r=await fetch(ROUTE_API+encodeURIComponent(cs),{signal:AbortSignal.timeout(8000)});
+  const r=await fetch(ROUTE_API+encodeURIComponent(cs));
   if(!r.ok)throw new Error("Route unavailable");
   const j=await r.json(),f=j?.response?.flightroute;
   if(!f)throw new Error("No route record");
@@ -581,7 +581,7 @@ document.getElementById("stopCamera").onclick=()=>stopSkyCamera();
 
 
 /* Live weather for Noida (near Sector 62); refresh every 10 minutes. */
-const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.562197&longitude=77.374073&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Asia%2FKolkata";
+const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.5355&longitude=77.3910&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Asia%2FKolkata";
 function weatherIcon(code){
  if(code===0)return "☀️";
  if(code===1)return "🌤️";
@@ -622,13 +622,11 @@ async function update(){
  if(busy)return;busy=true;
  const status=document.getElementById("status");
  try{
-  const response=await fetch(API,{cache:"no-store",signal:AbortSignal.timeout(12000)});
+  const response=await fetch(API,{cache:"no-store"});
   if(!response.ok)throw new Error("Aircraft feed HTTP "+response.status);
-  const data=await response.json();
-  if(!Array.isArray(data.ac))throw new Error(data.msg||"ADS-B response format is unavailable");
-  const planes=data.ac.filter(p=>typeof p.lat==="number"&&typeof p.lon==="number"&&(p.seen==null||p.seen<90));
+  const data=await response.json(),planes=Array.isArray(data.ac)?data.ac:[];
   planes.sort((a,b)=>(a.dst??99999)-(b.dst??99999));
-  status.textContent="LIVE AIRCRAFT WORKER CONNECTED • "+planes.length+" AIRCRAFT WITH RECENT POSITIONS • CHECKING ROUTES…";
+  status.textContent="LIVE FEED RECEIVED • CHECKING ROUTE AND AIRPORT DETAILS FOR "+planes.length+" AIRCRAFT…";
   const routes=await Promise.all(planes.map(p=>getRoute(p.flight)));
   document.getElementById("aircraft").innerHTML=planes.length?
    planes.map((p,i)=>card(p,routes[i])).join(""):"<div class='plane'>No aircraft available in the current ADS-B feed.</div>";
@@ -637,21 +635,16 @@ async function update(){
   document.getElementById("updated").textContent=new Date().toLocaleTimeString("en-IN");
   setRotatingHeadlines(planes,routes);
   const found=routes.filter(Boolean).length;
-  status.textContent="LIVE AIRCRAFT DATA • "+planes.length+" AIRCRAFT WITH RECENT POSITIONS • "+found+" ROUTE RECORDS • CENTER: NOIDA SECTOR 49 • AUTO UPDATE ENABLED";
+  status.textContent="LIVE DATA CONNECTED • "+planes.length+" AIRCRAFT • "+found+" ROUTE RECORDS • AUTO UPDATE ENABLED";
  }catch(e){status.textContent="CONNECTION ERROR: "+e.message+" • RETRYING…";}
  finally{busy=false;}
 }
 
-(function start(){
- // Start aircraft and weather feeds immediately. Airport CSV downloads are optional
- // enrichment and must never block live aircraft display.
- loadAirportDatabase().catch(e=>{
-  const label=document.getElementById("dbstatus");
-  if(label)label.textContent="⚠ Airport details unavailable; live aircraft feed continues. "+e.message;
- });
- updateWeather();
+(async function start(){
+ await loadAirportDatabase();
+ await updateWeather();
  setInterval(updateWeather,10*60*1000);
- update();
+ await update();
  setInterval(update,REFRESH);
  setInterval(loadAirportDatabase,DB_REFRESH);
 })();
