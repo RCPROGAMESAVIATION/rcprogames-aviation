@@ -120,7 +120,7 @@ AIRCRAFT FEED AUTO-UPDATE: 15 SECONDS • AIRPORT DATABASE REFRESH: 24 HOURS
 "use strict";
 
 /* YOUR EXISTING LIVE AIRCRAFT WORKER */
-const API="https://api.adsb.lol/v2/point/28.5355/77.3910/100";
+const API="https://api.adsb.lol/v2/point/28.562197/77.374073/100";
 const ROUTE_API="https://api.adsbdb.com/v0/callsign/";
 const AIRPORTS_CSV="https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv";
 const COUNTRIES_CSV="https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/countries.csv";
@@ -581,7 +581,7 @@ document.getElementById("stopCamera").onclick=()=>stopSkyCamera();
 
 
 /* Live weather for Noida (near Sector 62); refresh every 10 minutes. */
-const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.5355&longitude=77.3910&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Asia%2FKolkata";
+const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.562197&longitude=77.374073&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Asia%2FKolkata";
 function weatherIcon(code){
  if(code===0)return "☀️";
  if(code===1)return "🌤️";
