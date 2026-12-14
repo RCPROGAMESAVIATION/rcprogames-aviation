@@ -41,7 +41,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 .camera-stage{position:relative}
 .broadcast-lower{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;gap:3px;padding:0 0 5px;pointer-events:none}
 .broadcast-main{display:grid;grid-template-columns:minmax(105px,17%) 1fr;min-height:48px;background:rgba(0,0,0,.97);border-top:2px solid #444;box-shadow:0 -2px 12px #0008}
-.broadcast-tag{background:#e5a52b;color:#111;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;font-weight:900;font-size:clamp(9px,1.7vw,14px);letter-spacing:.4px}
+.broadcast-tag{background:#e5a52b;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:900;letter-spacing:.2px;line-height:1.15}.broadcast-tag .weather-place{font-size:clamp(7px,1vw,9px)}.broadcast-tag .weather-temp{font-size:clamp(14px,2vw,20px);margin:2px 0}.broadcast-tag .weather-desc{font-size:clamp(7px,1vw,9px)}
 .broadcast-fields{display:grid;grid-template-columns:1.1fr 1fr 1.35fr 1.1fr;align-items:center;gap:8px;padding:5px 10px;min-width:0}
 .broadcast-airline-wrap{display:flex;align-items:center;gap:7px;min-width:0}
 .broadcast-airline-logo{width:31px;height:25px;flex:0 0 31px;display:grid;place-items:center;background:#fff;border-radius:4px;padding:2px;overflow:hidden}
@@ -54,7 +54,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 .broadcast-secondary-label{background:#d94a55;color:white;font-size:clamp(8px,1.3vw,11px);font-weight:900;padding:0 9px;height:100%;display:flex;align-items:center;white-space:nowrap;flex:0 0 auto;position:relative;z-index:1}
 .broadcast-scroll{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;color:#fff;font-size:clamp(9px,1.5vw,12px);font-weight:800;text-align:center}
  .broadcast-scroll span{display:flex;width:100%;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding:0;opacity:1;transition:opacity .45s ease}.broadcast-ticker-logo{width:34px;height:25px;max-width:34px;flex:0 0 34px;object-fit:contain;background:#fff;border-radius:4px;padding:2px;display:block;align-self:center}.broadcast-ticker-code{display:inline-grid;place-items:center;min-width:34px;height:25px;padding:0 4px;background:#fff;color:#07547a;border-radius:4px;font-size:10px;font-weight:900;flex:0 0 34px;align-self:center}
-@media(max-width:520px){.broadcast-main{grid-template-columns:76px 1fr;min-height:42px}.broadcast-fields{grid-template-columns:1fr 1fr;gap:4px 8px;padding:4px 7px}.broadcast-field:nth-child(3),.broadcast-field:nth-child(4){display:none}.broadcast-secondary{height:27px}}
+@media(max-width:520px){.broadcast-main{grid-template-columns:88px 1fr;min-height:46px}.broadcast-fields{grid-template-columns:1fr 1fr;gap:4px 8px;padding:4px 7px}.broadcast-field:nth-child(3),.broadcast-field:nth-child(4){display:none}.broadcast-secondary{height:27px}}
 
 #skyVideo,#skyCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #skyCanvas{pointer-events:none}
@@ -77,7 +77,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
  <div class="camera-stage"><video id="skyVideo" autoplay muted playsinline></video><canvas id="skyCanvas"></canvas>
   <div class="broadcast-lower">
    <div class="broadcast-main">
-    <div class="broadcast-tag" id="broadcastStatus">LIVE<br>TRACKING</div>
+    <div class="broadcast-tag" id="broadcastStatus"><span class="weather-place">NOIDA WEATHER</span><b class="weather-temp" id="weatherTemp">--°C</b><span class="weather-desc" id="weatherDesc">LOADING</span></div>
     <div class="broadcast-fields">
      <div class="broadcast-field"><small>AIRLINE / FLIGHT</small><div class="broadcast-airline-wrap"><div class="broadcast-airline-logo" id="broadcastLogo"><span class="broadcast-airline-code">AIR</span></div><b id="broadcastFlight">WAITING FOR DATA</b></div></div>
      <div class="broadcast-field"><small>ROUTE</small><b id="broadcastRoute">-- → --</b></div>
@@ -241,7 +241,7 @@ function setRotatingHeadlines(planes,routes){
   if(routeEl)routeEl.textContent="-- → --";
   if(typeEl)typeEl.textContent="--";
   if(liveEl)liveEl.textContent="SCANNING SKY";
-  if(statusEl)statusEl.innerHTML="LIVE<br>SCANNING";
+  if(statusEl)statusEl.innerHTML='<span class="weather-place">NOIDA WEATHER</span><b class="weather-temp" id="weatherTemp">--°C</b><span class="weather-desc" id="weatherDesc">LOADING</span>';
   if(ticker)ticker.textContent="✈ NO AIRCRAFT IN CURRENT FEED • RC PRO GAMES AVIATION •";
   if(headlineTimer)clearInterval(headlineTimer);
   return;
@@ -263,7 +263,7 @@ function setRotatingHeadlines(planes,routes){
   if(routeEl)routeEl.textContent=item.origin+" → "+item.dest;
   if(typeEl)typeEl.textContent=item.model;
   if(liveEl)liveEl.textContent=item.alt+" • "+item.gs;
-  if(statusEl)statusEl.innerHTML="LIVE<br>TRACKING";
+  if(statusEl)statusEl.innerHTML='<span class="weather-place">NOIDA WEATHER</span><b class="weather-temp" id="weatherTemp">--°C</b><span class="weather-desc" id="weatherDesc">LOADING</span>';
   index=(index+1)%items.length;
  };
  show();
@@ -567,6 +567,35 @@ async function detectSkyLoop(){
 document.getElementById("startCamera").onclick=()=>startSkyCamera();
 document.getElementById("stopCamera").onclick=()=>stopSkyCamera();
 
+
+/* Live weather for Noida (near Sector 62); refresh every 10 minutes. */
+const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.5355&longitude=77.3910&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Asia%2FKolkata";
+function weatherLabel(code){
+ if(code===0)return "CLEAR SKY";
+ if([1,2,3].includes(code))return "CLOUDY";
+ if([45,48].includes(code))return "FOGGY";
+ if([51,53,55,56,57].includes(code))return "DRIZZLE";
+ if([61,63,65,66,67,80,81,82].includes(code))return "RAIN";
+ if([71,73,75,77,85,86].includes(code))return "SNOW";
+ if([95,96,99].includes(code))return "THUNDER";
+ return "WEATHER";
+}
+async function updateWeather(){
+ const temp=document.getElementById("weatherTemp");
+ const desc=document.getElementById("weatherDesc");
+ try{
+  const response=await fetch(WEATHER_API,{cache:"no-store"});
+  if(!response.ok)throw new Error("Weather unavailable");
+  const data=await response.json(),w=data.current;
+  if(!w)throw new Error("No current weather");
+  if(temp)temp.textContent=Math.round(w.temperature_2m)+"°C";
+  if(desc)desc.textContent=weatherLabel(w.weather_code)+" • WIND "+Math.round(w.wind_speed_10m)+" KM/H";
+ }catch(e){
+  if(temp)temp.textContent="--°C";
+  if(desc)desc.textContent="WEATHER UNAVAILABLE";
+ }
+}
+
 async function update(){
  if(busy)return;busy=true;
  const status=document.getElementById("status");
@@ -591,6 +620,8 @@ async function update(){
 
 (async function start(){
  await loadAirportDatabase();
+ await updateWeather();
+ setInterval(updateWeather,10*60*1000);
  await update();
  setInterval(update,REFRESH);
  setInterval(loadAirportDatabase,DB_REFRESH);
