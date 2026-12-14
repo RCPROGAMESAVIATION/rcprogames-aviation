@@ -624,7 +624,9 @@ async function update(){
  try{
   const response=await fetch(API,{cache:"no-store"});
   if(!response.ok)throw new Error("Aircraft feed HTTP "+response.status);
-  const data=await response.json();\n  if(!response.ok)throw new Error("ADS-B provider HTTP "+response.status);\n  if(!Array.isArray(data.ac))throw new Error(data.msg||"ADS-B response format is unavailable");\n  const planes=data.ac.filter(p=>typeof p.lat==="number"&&typeof p.lon==="number"&&(p.seen==null||p.seen<90));
+  const data=await response.json();
+  if(!Array.isArray(data.ac))throw new Error(data.msg||"ADS-B response format is unavailable");
+  const planes=data.ac.filter(p=>typeof p.lat==="number"&&typeof p.lon==="number"&&(p.seen==null||p.seen<90));
   planes.sort((a,b)=>(a.dst??99999)-(b.dst??99999));
   status.textContent="ADS-B.LOL LIVE FEED • "+planes.length+" AIRCRAFT WITH RECENT POSITIONS • CHECKING ROUTES…";
   const routes=await Promise.all(planes.map(p=>getRoute(p.flight)));
