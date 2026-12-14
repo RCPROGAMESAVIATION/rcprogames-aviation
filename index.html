@@ -475,15 +475,16 @@ async function getRoute(cs){
  cs=(cs||"").trim().toUpperCase();if(!cs)return null;
  const old=routeCache.get(cs);
  if(old&&Date.now()-old.time<1800000)return old.data;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
  try{
-  const r=await fetch(ROUTE_API+encodeURIComponent(cs));
-  if(!r.ok)throw new Error("Route unavailable");
+  const r=await fetch(ROUTE_API+encodeURIComponent(cs),{signal:controller.signal,cache:"no-store"});
+  if(!r.ok)throw new Error("Route unavailable: "+r.status);
   const j=await r.json(),f=j?.response?.flightroute;
   if(!f)throw new Error("No route record");
   routeCache.set(cs,{data:f,time:Date.now()});return f;
  }catch(e){
-  routeCache.set(cs,{data:null,time:Date.now()-1500000});return null;
- }
+  routeCache.set(cs,{data:null,time:Date.now()});return null;
+ }finally{clearTimeout(timer);}
 }
 
 function card(p,route){
@@ -618,33 +619,50 @@ async function updateWeather(){
  }
 }
 
+let aircraftUpdateId=0;
 async function update(){
  if(busy)return;busy=true;
  const status=document.getElementById("status");
+ const updateId=++aircraftUpdateId;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
  try{
-  const response=await fetch(API,{cache:"no-store"});
+  const response=await fetch(API,{cache:"no-store",signal:controller.signal});
   if(!response.ok)throw new Error("Aircraft feed HTTP "+response.status);
   const data=await response.json(),planes=Array.isArray(data.ac)?data.ac:[];
   planes.sort((a,b)=>(a.dst??99999)-(b.dst??99999));
-  status.textContent="LIVE FEED RECEIVED • CHECKING ROUTE AND AIRPORT DETAILS FOR "+planes.length+" AIRCRAFT…";
-  const routes=await Promise.all(planes.map(p=>getRoute(p.flight)));
+  const noRoutes=planes.map(()=>null);
   document.getElementById("aircraft").innerHTML=planes.length?
-   planes.map((p,i)=>card(p,routes[i])).join(""):"<div class='plane'>No aircraft available in the current ADS-B feed.</div>";
+   planes.map(p=>card(p,null)).join(""):"<div class='plane'>No aircraft available in the current ADS-B feed.</div>";
   hydrateAirlineLogos();
   document.getElementById("count").textContent=planes.length;
   document.getElementById("updated").textContent=new Date().toLocaleTimeString("en-IN");
-  setRotatingHeadlines(planes,routes);
-  const found=routes.filter(Boolean).length;
-  status.textContent="LIVE DATA CONNECTED • "+planes.length+" AIRCRAFT • "+found+" ROUTE RECORDS • AUTO UPDATE ENABLED";
- }catch(e){status.textContent="CONNECTION ERROR: "+e.message+" • RETRYING…";}
- finally{busy=false;}
+  setRotatingHeadlines(planes,noRoutes);
+  status.textContent="LIVE AIRCRAFT DATA • "+planes.length+" AIRCRAFT • ROUTE DETAILS LOADING SEPARATELY…";
+  busy=false;
+  if(planes.length){
+   Promise.all(planes.map(p=>getRoute(p.flight))).then(routes=>{
+    if(updateId!==aircraftUpdateId)return;
+    document.getElementById("aircraft").innerHTML=planes.map((p,i)=>card(p,routes[i])).join("");
+    hydrateAirlineLogos();
+    setRotatingHeadlines(planes,routes);
+    status.textContent="LIVE DATA CONNECTED • "+planes.length+" AIRCRAFT • "+routes.filter(Boolean).length+" ROUTE RECORDS • AUTO UPDATE ENABLED";
+   });
+  }else{
+   status.textContent="LIVE FEED CONNECTED • NO AIRCRAFT IN THIS COVERAGE AREA RIGHT NOW";
+  }
+ }catch(e){
+  status.textContent="CONNECTION ERROR: "+(e.name==="AbortError"?"AIRCRAFT FEED TIMEOUT":e.message)+" • RETRYING…";
+ }finally{
+  clearTimeout(timer);busy=false;
+ }
 }
 
-(async function start(){
- await loadAirportDatabase();
- await updateWeather();
+(function start(){
+ // Start the live aircraft feed immediately; airport records load independently.
+ update();
+ loadAirportDatabase();
+ updateWeather();
  setInterval(updateWeather,10*60*1000);
- await update();
  setInterval(update,REFRESH);
  setInterval(loadAirportDatabase,DB_REFRESH);
 })();
