@@ -476,7 +476,7 @@ async function getRoute(cs){
  const old=routeCache.get(cs);
  if(old&&Date.now()-old.time<1800000)return old.data;
  try{
-  const r=await fetch(ROUTE_API+encodeURIComponent(cs));
+  const r=await fetch(ROUTE_API+encodeURIComponent(cs),{signal:AbortSignal.timeout(8000)});
   if(!r.ok)throw new Error("Route unavailable");
   const j=await r.json(),f=j?.response?.flightroute;
   if(!f)throw new Error("No route record");
@@ -622,7 +622,7 @@ async function update(){
  if(busy)return;busy=true;
  const status=document.getElementById("status");
  try{
-  const response=await fetch(API,{cache:"no-store"});
+  const response=await fetch(API,{cache:"no-store",signal:AbortSignal.timeout(12000)});
   if(!response.ok)throw new Error("Aircraft feed HTTP "+response.status);
   const data=await response.json();
   if(!Array.isArray(data.ac))throw new Error(data.msg||"ADS-B response format is unavailable");
@@ -642,11 +642,16 @@ async function update(){
  finally{busy=false;}
 }
 
-(async function start(){
- await loadAirportDatabase();
- await updateWeather();
+(function start(){
+ // Start aircraft and weather feeds immediately. Airport CSV downloads are optional
+ // enrichment and must never block live aircraft display.
+ loadAirportDatabase().catch(e=>{
+  const label=document.getElementById("dbstatus");
+  if(label)label.textContent="⚠ Airport details unavailable; live aircraft feed continues. "+e.message;
+ });
+ updateWeather();
  setInterval(updateWeather,10*60*1000);
- await update();
+ update();
  setInterval(update,REFRESH);
  setInterval(loadAirportDatabase,DB_REFRESH);
 })();
