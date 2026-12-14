@@ -267,7 +267,7 @@ function setRotatingHeadlines(planes,routes){
    const file=airlineLogoFiles[item.airline],globalLogo=globalAirlineLogo(item.code);
    const code=(item.cs||"AIR").replace(/[^A-Z0-9]/g,"").slice(0,3)||"AIR";
    const src=globalLogo?.url||(file?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file):"");
-   if(src)logo.innerHTML='<img src="'+src+'" alt="'+item.airline+' logo" onerror="this.parentNode.innerHTML=\\'<span class=&quot;broadcast-airline-code&quot;>'+code+'</span>\\'">';
+   if(src)logo.innerHTML='<img src="'+esc(src)+'" alt="'+esc(item.airline)+' logo" onerror="this.style.display=&quot;none&quot;">';
    else logo.innerHTML='<span class="broadcast-airline-code">'+code+'</span>';
   }
   if(routeEl)routeEl.textContent=item.origin+" → "+item.dest;
@@ -294,8 +294,8 @@ function setRotatingHeadlines(planes,routes){
      const code=(other.cs||"AIR").replace(/[^A-Z0-9]/g,"").slice(0,3)||"AIR";
      const src=globalLogo?.url||(file?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file):"");
      const logo=src
-      ? '<img class="broadcast-ticker-logo" src="'+src+'" alt="'+esc(other.airline)+' logo" onerror="this.outerHTML=\\'<span class=&quot;broadcast-ticker-code&quot;>'+code+'</span>\\'">'
-      : '<span class="broadcast-ticker-code">'+code+'</span>';
+      ? '<img class="broadcast-ticker-logo" src="'+esc(src)+'" alt="'+esc(other.airline)+' logo" onerror="this.style.display=&quot;none&quot;">'
+      : '<span class="broadcast-ticker-code">'+esc(code)+'</span>';
 
      ticker.innerHTML=logo+'<span>'+esc(line)+'</span>';
     }
