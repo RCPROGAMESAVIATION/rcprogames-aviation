@@ -59,6 +59,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 #skyVideo,#skyCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #skyCanvas{pointer-events:none}
 .camera-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+#recordButton{display:inline-block!important;visibility:visible!important}#recordButton:disabled{opacity:.55;cursor:not-allowed}
 .camera-note{font-size:10px;color:#b4cede;line-height:1.5;margin-top:8px}
 #aiStatus{font-size:11px;color:#a7d5eb;margin-top:8px}
 
@@ -91,7 +92,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
  <div class="camera-controls">
   <button id="startCamera" type="button">START REAR CAMERA + MIC</button>
   <button id="stopCamera" type="button">STOP CAMERA</button>
-  <button id="recordButton" type="button" disabled>● RECORD PLANE SOUND</button>
+  <button id="recordButton" type="button" disabled style="background:#c51d32;border:2px solid #ff7b8a;padding:11px 14px;font-size:13px;min-height:42px">● START RECORDING</button>
  </div>
  <div id="aiStatus">Camera बंद है। START REAR CAMERA + MIC दबाकर camera और microphone की अनुमति दें।</div>
  <div id="recordStatus" class="camera-note">Recording बंद है। रिकॉर्डिंग शुरू करने पर वीडियो के साथ फोन का microphone audio भी सेव होगा।</div>
@@ -587,11 +588,11 @@ function startPlaneRecording(){
    recordDownload.href=lastRecordingUrl;
    recordDownload.hidden=false;
    recordStatus.textContent="✅ Recording तैयार है • "+(blob.size/1024/1024).toFixed(1)+" MB • Download recording दबाकर सेव करें।";
-   recordButton.textContent="● RECORD PLANE SOUND";
+   recordButton.textContent="● START RECORDING";
    recordButton.disabled=!skyStream;
   };
   mediaRecorder.start(1000);
-  recordButton.textContent="■ STOP RECORDING";
+  recordButton.textContent="■ STOP & SAVE VIDEO";
   recordStatus.textContent="🔴 Recording चालू • वीडियो और phone microphone की आवाज़ रिकॉर्ड हो रही है।";
  }catch(e){recordStatus.textContent="Recording error: "+e.message;}
 }
