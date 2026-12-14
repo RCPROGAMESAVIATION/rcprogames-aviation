@@ -89,10 +89,13 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
   </div>
  </div>
  <div class="camera-controls">
-  <button id="startCamera" type="button">START REAR CAMERA</button>
+  <button id="startCamera" type="button">START REAR CAMERA + MIC</button>
   <button id="stopCamera" type="button">STOP CAMERA</button>
+  <button id="recordButton" type="button" disabled>● RECORD PLANE SOUND</button>
  </div>
- <div id="aiStatus">Camera बंद है। START REAR CAMERA दबाकर अनुमति दें।</div>
+ <div id="aiStatus">Camera बंद है। START REAR CAMERA + MIC दबाकर camera और microphone की अनुमति दें।</div>
+ <div id="recordStatus" class="camera-note">Recording बंद है। रिकॉर्डिंग शुरू करने पर वीडियो के साथ फोन का microphone audio भी सेव होगा।</div>
+ <a id="recordDownload" hidden style="color:#65dcff;font-size:12px;font-weight:bold" download="RC-PRO-GAMES-AVIATION-recording.webm">Download recording</a>
  <div class="camera-note">AI कैमरे में airplane जैसी वस्तु पहचानने की कोशिश करेगा और बॉक्स दिखाएगा। दूर या बहुत छोटे विमान छूट सकते हैं। यह शुरुआती visual detection है—यह अकेले airline या flight number की पुष्टि नहीं करता।</div>
 </div>
 
@@ -524,6 +527,10 @@ function card(p,route){
 
 /* Rear-camera AI object detection. This identifies the "airplane" object class only. */
 let skyStream=null, skyModel=null, skyDetecting=false, skyBusy=false;
+let mediaRecorder=null, recordedChunks=[], lastRecordingUrl=null;
+const recordButton=document.getElementById("recordButton");
+const recordStatus=document.getElementById("recordStatus");
+const recordDownload=document.getElementById("recordDownload");
 const skyVideo=document.getElementById("skyVideo");
 const skyCanvas=document.getElementById("skyCanvas");
 const skyCtx=skyCanvas.getContext("2d");
@@ -535,10 +542,17 @@ function fitSkyCanvas(){
 async function startSkyCamera(){
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error("इस browser में camera API उपलब्ध नहीं है। HTTPS पर खोलें।");
-  aiStatus.textContent="Rear camera शुरू हो रहा है…";
-  skyStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+  aiStatus.textContent="Rear camera और microphone की अनुमति माँगी जा रही है…";
+  skyStream=await navigator.mediaDevices.getUserMedia({
+   audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},
+   video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}
+  });
+  const audioTracks=skyStream.getAudioTracks();
+  if(!audioTracks.length)throw new Error("Microphone audio नहीं मिला। Browser settings में Microphone permission Allow करें।");
   skyVideo.srcObject=skyStream;await skyVideo.play();fitSkyCanvas();
-  aiStatus.textContent="कैमरा चालू है। AI मॉडल लोड हो रहा है…";
+  recordButton.disabled=typeof MediaRecorder==="undefined";
+  recordStatus.textContent="🎙️ Microphone चालू • "+audioTracks.length+" audio track मिला। दूर के विमान की आवाज़ के लिए फोन का mic खुली जगह की तरफ रखें।";
+  aiStatus.textContent="Camera + microphone चालू हैं। AI मॉडल लोड हो रहा है…";
   if(!skyModel){
    if(!window.cocoSsd)throw new Error("AI model library लोड नहीं हुई। Internet connection जाँचें।");
    skyModel=await cocoSsd.load({base:"lite_mobilenet_v2"});
@@ -549,10 +563,49 @@ async function startSkyCamera(){
 }
 function stopSkyCamera(){
  skyDetecting=false;
+ if(mediaRecorder&&mediaRecorder.state==="recording")mediaRecorder.stop();
  if(skyStream){skyStream.getTracks().forEach(t=>t.stop());skyStream=null;}
  skyVideo.srcObject=null;skyCtx.clearRect(0,0,skyCanvas.width,skyCanvas.height);
+ recordButton.disabled=true;
+ recordStatus.textContent="Recording बंद है।";
  aiStatus.textContent="कैमरा बंद है।";
 }
+function startPlaneRecording(){
+ if(!skyStream){recordStatus.textContent="पहले START REAR CAMERA + MIC दबाएँ।";return;}
+ if(typeof MediaRecorder==="undefined"){recordStatus.textContent="इस browser में recording support उपलब्ध नहीं है।";return;}
+ try{
+  recordedChunks=[];
+  const mimeTypes=["video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/webm"];
+  const mimeType=mimeTypes.find(t=>MediaRecorder.isTypeSupported(t))||"";
+  mediaRecorder=new MediaRecorder(skyStream,mimeType?{mimeType}:undefined);
+  mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
+  mediaRecorder.onstop=()=>{
+   if(!recordedChunks.length){recordStatus.textContent="Recording file नहीं बना।";return;}
+   const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||"video/webm"});
+   if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);
+   lastRecordingUrl=URL.createObjectURL(blob);
+   recordDownload.href=lastRecordingUrl;
+   recordDownload.hidden=false;
+   recordStatus.textContent="✅ Recording तैयार है • "+(blob.size/1024/1024).toFixed(1)+" MB • Download recording दबाकर सेव करें।";
+   recordButton.textContent="● RECORD PLANE SOUND";
+   recordButton.disabled=!skyStream;
+  };
+  mediaRecorder.start(1000);
+  recordButton.textContent="■ STOP RECORDING";
+  recordStatus.textContent="🔴 Recording चालू • वीडियो और phone microphone की आवाज़ रिकॉर्ड हो रही है।";
+ }catch(e){recordStatus.textContent="Recording error: "+e.message;}
+}
+function stopPlaneRecording(){
+ if(mediaRecorder&&mediaRecorder.state==="recording"){
+  mediaRecorder.stop();
+  recordButton.disabled=true;
+  recordStatus.textContent="Recording file तैयार हो रही है…";
+ }
+}
+recordButton.addEventListener("click",()=>{
+ if(mediaRecorder&&mediaRecorder.state==="recording")stopPlaneRecording();
+ else startPlaneRecording();
+});
 async function detectSkyLoop(){
  if(!skyDetecting||skyBusy)return;
  if(skyVideo.readyState>=2&&skyModel){
