@@ -37,6 +37,21 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 .camera-box{margin:12px 0;background:#0b1b2a;border:1px solid #28516c;border-radius:12px;padding:12px}
 .camera-title{font-size:14px;font-weight:bold;color:#65dcff;margin-bottom:8px}
 .camera-stage{position:relative;width:100%;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9}
+/* Broadcast-style double lower-third */
+.camera-stage{position:relative}
+.broadcast-lower{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;gap:3px;padding:0 0 5px;pointer-events:none}
+.broadcast-main{display:grid;grid-template-columns:minmax(105px,17%) 1fr;min-height:48px;background:rgba(10,65,145,.96);border-top:2px solid #63baff;box-shadow:0 -2px 12px #0008}
+.broadcast-tag{background:#e5a52b;color:#111;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;font-weight:900;font-size:clamp(9px,1.7vw,14px);letter-spacing:.4px}
+.broadcast-fields{display:grid;grid-template-columns:1.1fr 1fr 1.35fr 1.1fr;align-items:center;gap:8px;padding:5px 10px;min-width:0}
+.broadcast-field{min-width:0}
+.broadcast-field small{display:block;color:#b9d9ff;font-size:clamp(7px,1.15vw,10px);font-weight:700;letter-spacing:1px;margin-bottom:3px}
+.broadcast-field b{display:block;color:#fff;font-size:clamp(9px,1.8vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.broadcast-secondary{height:31px;background:rgba(14,75,169,.97);border-top:2px solid #6dbaff;display:flex;align-items:center;overflow:hidden}
+.broadcast-secondary-label{background:#d94a55;color:white;font-size:clamp(8px,1.3vw,11px);font-weight:900;padding:0 9px;height:100%;display:flex;align-items:center;white-space:nowrap}
+.broadcast-scroll{white-space:nowrap;color:#fff;font-size:clamp(9px,1.5vw,12px);font-weight:800;padding-left:100%;animation:broadcastMove 35s linear infinite}
+@keyframes broadcastMove{to{transform:translateX(-100%)}}
+@media(max-width:520px){.broadcast-main{grid-template-columns:76px 1fr;min-height:42px}.broadcast-fields{grid-template-columns:1fr 1fr;gap:4px 8px;padding:4px 7px}.broadcast-field:nth-child(3),.broadcast-field:nth-child(4){display:none}.broadcast-secondary{height:27px}}
+
 #skyVideo,#skyCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #skyCanvas{pointer-events:none}
 .camera-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
@@ -55,7 +70,20 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 
 <div class="camera-box">
  <div class="camera-title">🤖 AI SKY CAMERA • REAR CAMERA</div>
- <div class="camera-stage"><video id="skyVideo" autoplay muted playsinline></video><canvas id="skyCanvas"></canvas></div>
+ <div class="camera-stage"><video id="skyVideo" autoplay muted playsinline></video><canvas id="skyCanvas"></canvas>
+  <div class="broadcast-lower">
+   <div class="broadcast-main">
+    <div class="broadcast-tag" id="broadcastStatus">LIVE<br>TRACKING</div>
+    <div class="broadcast-fields">
+     <div class="broadcast-field"><small>AIRLINE / FLIGHT</small><b id="broadcastFlight">WAITING FOR DATA</b></div>
+     <div class="broadcast-field"><small>ROUTE</small><b id="broadcastRoute">-- → --</b></div>
+     <div class="broadcast-field"><small>AIRCRAFT</small><b id="broadcastType">--</b></div>
+     <div class="broadcast-field"><small>LIVE STATUS</small><b id="broadcastLive">SCANNING SKY</b></div>
+    </div>
+   </div>
+   <div class="broadcast-secondary"><div class="broadcast-secondary-label">LIVE SKY TRAFFIC</div><div class="broadcast-scroll" id="broadcastTicker">✈ RC PRO GAMES AVIATION • WAITING FOR AIRCRAFT DATA •</div></div>
+  </div>
+ </div>
  <div class="camera-controls">
   <button id="startCamera" type="button">START REAR CAMERA</button>
   <button id="stopCamera" type="button">STOP CAMERA</button>
@@ -188,28 +216,48 @@ function hydrateAirlineLogos(){ /* curated static logo assets load with each car
 
 let headlineItems=[], headlineIndex=0, headlineTimer=null;
 function setRotatingHeadlines(planes,routes){
- headlineItems=planes.map((p,i)=>{
-  const route=routes[i], cs=(p.flight||"").trim().toUpperCase();
+ const items=planes.map((p,i)=>{
+  const route=routes[i],cs=(p.flight||"").trim().toUpperCase();
   const airline=canonicalAirline(route?.airline?.iata||route?.airline?.icao||prefixOf(cs),route?.airline?.name||"",cs)||"UNKNOWN AIRLINE";
-  const origin=route?.origin?.iata_code||route?.origin?.icao_code||"";
-  const dest=route?.destination?.iata_code||route?.destination?.icao_code||"";
+  const origin=route?.origin?.iata_code||route?.origin?.icao_code||"--";
+  const dest=route?.destination?.iata_code||route?.destination?.icao_code||"--";
   const model=types[p.t]||p.t||"AIRCRAFT";
-  const routeText=origin&&dest?origin+" → "+dest:"ROUTE DATA UNAVAILABLE";
-  const alt=typeof p.alt_baro==="number"?Math.round(p.alt_baro).toLocaleString()+" FT":"ALTITUDE N/A";
-  const gs=typeof p.gs==="number"?Math.round(p.gs)+" KNOTS":"SPEED N/A";
-  return "✈ "+airline+" • "+(cs||"FLIGHT UNKNOWN")+" • "+model+" • "+routeText+" • "+alt+" • "+gs;
+  const alt=typeof p.alt_baro==="number"?Math.round(p.alt_baro).toLocaleString()+" FT":"ALT N/A";
+  const gs=typeof p.gs==="number"?Math.round(p.gs)+" KTS":"SPEED N/A";
+  return {p,airline,cs,origin,dest,model,alt,gs};
  });
- if(!headlineItems.length)headlineItems=["✈ NO AIRCRAFT DATA AVAILABLE • RC PRO GAMES AVIATION"];
- headlineIndex=0;
- const el=document.getElementById("tickerText");
- if(el)el.textContent=headlineItems[0]+" • RC PRO GAMES AVIATION •";
+ const flight=document.getElementById("broadcastFlight");
+ const routeEl=document.getElementById("broadcastRoute");
+ const typeEl=document.getElementById("broadcastType");
+ const liveEl=document.getElementById("broadcastLive");
+ const statusEl=document.getElementById("broadcastStatus");
+ const ticker=document.getElementById("broadcastTicker");
+ if(!items.length){
+  if(flight)flight.textContent="NO AIRCRAFT";
+  if(routeEl)routeEl.textContent="-- → --";
+  if(typeEl)typeEl.textContent="--";
+  if(liveEl)liveEl.textContent="SCANNING SKY";
+  if(statusEl)statusEl.innerHTML="LIVE<br>SCANNING";
+  if(ticker)ticker.textContent="✈ NO AIRCRAFT IN CURRENT FEED • RC PRO GAMES AVIATION •";
+  if(headlineTimer)clearInterval(headlineTimer);
+  return;
+ }
+ let index=0;
+ const show=()=>{
+  const item=items[index%items.length];
+  if(flight)flight.textContent=item.airline+" • "+(item.cs||"FLIGHT N/A");
+  if(routeEl)routeEl.textContent=item.origin+" → "+item.dest;
+  if(typeEl)typeEl.textContent=item.model;
+  if(liveEl)liveEl.textContent=item.alt+" • "+item.gs;
+  if(statusEl)statusEl.innerHTML="LIVE<br>TRACKING";
+  index=(index+1)%items.length;
+ };
+ show();
  if(headlineTimer)clearInterval(headlineTimer);
- headlineTimer=setInterval(()=>{
-  headlineIndex=(headlineIndex+1)%headlineItems.length;
-  const ticker=document.querySelector(".ticker");
-  if(ticker){ticker.style.animation="none";void ticker.offsetWidth;ticker.style.animation="";}
-  if(el)el.textContent=headlineItems[headlineIndex]+" • RC PRO GAMES AVIATION •";
- },6000);
+ headlineTimer=setInterval(show,7000);
+ if(ticker){
+  ticker.textContent=items.map(x=>"✈ "+x.airline+" "+(x.cs||"")+" • "+x.origin+" → "+x.dest+" • "+x.model+" • "+x.alt+" • "+x.gs).join("     ✈     ")+"     • RC PRO GAMES AVIATION •";
+ }
 }
 
 const types={
