@@ -48,7 +48,9 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 .broadcast-field b{display:block;color:#fff;font-size:clamp(9px,1.8vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .broadcast-secondary{height:31px;background:rgba(14,75,169,.97);border-top:2px solid #6dbaff;display:flex;align-items:center;overflow:hidden}
 .broadcast-secondary-label{background:#d94a55;color:white;font-size:clamp(8px,1.3vw,11px);font-weight:900;padding:0 9px;height:100%;display:flex;align-items:center;white-space:nowrap}
-.broadcast-scroll{white-space:nowrap;color:#fff;font-size:clamp(9px,1.5vw,12px);font-weight:800;padding-left:100%;animation:broadcastMove 35s linear infinite}
+.broadcast-scroll{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;color:#fff;font-size:clamp(9px,1.5vw,12px);font-weight:800}
+.broadcast-scroll span{display:inline-block;white-space:nowrap;padding-left:100%;animation:broadcastMove 35s linear infinite}
+.broadcast-secondary-label{flex:0 0 auto;position:relative;z-index:1}
 @keyframes broadcastMove{to{transform:translateX(-100%)}}
 @media(max-width:520px){.broadcast-main{grid-template-columns:76px 1fr;min-height:42px}.broadcast-fields{grid-template-columns:1fr 1fr;gap:4px 8px;padding:4px 7px}.broadcast-field:nth-child(3),.broadcast-field:nth-child(4){display:none}.broadcast-secondary{height:27px}}
 
@@ -81,7 +83,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
      <div class="broadcast-field"><small>LIVE STATUS</small><b id="broadcastLive">SCANNING SKY</b></div>
     </div>
    </div>
-   <div class="broadcast-secondary"><div class="broadcast-secondary-label">LIVE SKY TRAFFIC</div><div class="broadcast-scroll" id="broadcastTicker">✈ RC PRO GAMES AVIATION • WAITING FOR AIRCRAFT DATA •</div></div>
+   <div class="broadcast-secondary"><div class="broadcast-secondary-label">LIVE SKY TRAFFIC</div><div class="broadcast-scroll"><span id="broadcastTicker">✈ RC PRO GAMES AVIATION • WAITING FOR AIRCRAFT DATA •</span></div></div>
   </div>
  </div>
  <div class="camera-controls">
