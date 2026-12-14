@@ -120,11 +120,11 @@ AIRCRAFT FEED AUTO-UPDATE: 15 SECONDS • AIRPORT DATABASE REFRESH: 24 HOURS
 "use strict";
 
 /* YOUR EXISTING LIVE AIRCRAFT WORKER */
-const API="https://dry-block-2524.ry3196718.workers.dev/";
+const API="https://api.adsb.lol/v2/point/28.5355/77.3910/100";
 const ROUTE_API="https://api.adsbdb.com/v0/callsign/";
 const AIRPORTS_CSV="https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv";
 const COUNTRIES_CSV="https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/countries.csv";
-const REFRESH=15000;
+const REFRESH=60000;
 const DB_REFRESH=24*60*60*1000;
 
 const routeCache=new Map();
@@ -624,9 +624,9 @@ async function update(){
  try{
   const response=await fetch(API,{cache:"no-store"});
   if(!response.ok)throw new Error("Aircraft feed HTTP "+response.status);
-  const data=await response.json(),planes=Array.isArray(data.ac)?data.ac:[];
+  const data=await response.json();\n  if(!response.ok)throw new Error("ADS-B provider HTTP "+response.status);\n  if(!Array.isArray(data.ac))throw new Error(data.msg||"ADS-B response format is unavailable");\n  const planes=data.ac.filter(p=>typeof p.lat==="number"&&typeof p.lon==="number"&&(p.seen==null||p.seen<90));
   planes.sort((a,b)=>(a.dst??99999)-(b.dst??99999));
-  status.textContent="LIVE FEED RECEIVED • CHECKING ROUTE AND AIRPORT DETAILS FOR "+planes.length+" AIRCRAFT…";
+  status.textContent="ADS-B.LOL LIVE FEED • "+planes.length+" AIRCRAFT WITH RECENT POSITIONS • CHECKING ROUTES…";
   const routes=await Promise.all(planes.map(p=>getRoute(p.flight)));
   document.getElementById("aircraft").innerHTML=planes.length?
    planes.map((p,i)=>card(p,routes[i])).join(""):"<div class='plane'>No aircraft available in the current ADS-B feed.</div>";
@@ -635,7 +635,7 @@ async function update(){
   document.getElementById("updated").textContent=new Date().toLocaleTimeString("en-IN");
   setRotatingHeadlines(planes,routes);
   const found=routes.filter(Boolean).length;
-  status.textContent="LIVE DATA CONNECTED • "+planes.length+" AIRCRAFT • "+found+" ROUTE RECORDS • AUTO UPDATE ENABLED";
+  status.textContent="LIVE ADS-B.LOL DATA • "+planes.length+" AIRCRAFT WITH RECENT POSITIONS • "+found+" ROUTE RECORDS • CENTER: NOIDA • RADIUS: 100 NM • REFRESH: 60 SEC";
  }catch(e){status.textContent="CONNECTION ERROR: "+e.message+" • RETRYING…";}
  finally{busy=false;}
 }
