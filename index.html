@@ -46,12 +46,12 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 .broadcast-field{min-width:0}
 .broadcast-field small{display:block;color:#b9d9ff;font-size:clamp(7px,1.15vw,10px);font-weight:700;letter-spacing:1px;margin-bottom:3px}
 .broadcast-field b{display:block;color:#fff;font-size:clamp(9px,1.8vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.broadcast-secondary{height:31px;background:rgba(14,75,169,.97);border-top:2px solid #6dbaff;display:flex;align-items:center;overflow:hidden}
-.broadcast-secondary-label{background:#d94a55;color:white;font-size:clamp(8px,1.3vw,11px);font-weight:900;padding:0 9px;height:100%;display:flex;align-items:center;white-space:nowrap}
-.broadcast-scroll{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;color:#fff;font-size:clamp(9px,1.5vw,12px);font-weight:800}
-.broadcast-scroll span{display:inline-block;white-space:nowrap;padding-left:100%;animation:broadcastMove 35s linear infinite}
-.broadcast-secondary-label{flex:0 0 auto;position:relative;z-index:1}
-@keyframes broadcastMove{to{transform:translateX(-100%)}}
+.broadcast-secondary{height:31px;background:linear-gradient(110deg,#07539b,#087fb0,#07539b);background-size:220% 100%;animation:bandShine 5s ease-in-out infinite;border-top:2px solid #6dbaff;display:flex;align-items:center;overflow:hidden}
+.broadcast-secondary-label{background:#d94a55;color:white;font-size:clamp(8px,1.3vw,11px);font-weight:900;padding:0 9px;height:100%;display:flex;align-items:center;white-space:nowrap;flex:0 0 auto;position:relative;z-index:1}
+.broadcast-scroll{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;color:#fff;font-size:clamp(9px,1.5vw,12px);font-weight:800;text-align:center}
+.broadcast-scroll span{display:block;width:100%;white-space:nowrap;padding:0;animation:bandTextGlow 2.8s ease-in-out infinite}
+@keyframes bandShine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes bandTextGlow{0%,100%{text-shadow:0 0 2px #fff8;opacity:.88}50%{text-shadow:0 0 9px #8eeaff;opacity:1}}
 @media(max-width:520px){.broadcast-main{grid-template-columns:76px 1fr;min-height:42px}.broadcast-fields{grid-template-columns:1fr 1fr;gap:4px 8px;padding:4px 7px}.broadcast-field:nth-child(3),.broadcast-field:nth-child(4){display:none}.broadcast-secondary{height:27px}}
 
 #skyVideo,#skyCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
