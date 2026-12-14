@@ -186,6 +186,32 @@ function airlineBadgeMarkup(code, airline, callsign){
 }
 function hydrateAirlineLogos(){ /* curated static logo assets load with each card */ }
 
+let headlineItems=[], headlineIndex=0, headlineTimer=null;
+function setRotatingHeadlines(planes,routes){
+ headlineItems=planes.map((p,i)=>{
+  const route=routes[i], cs=(p.flight||"").trim().toUpperCase();
+  const airline=canonicalAirline(route?.airline?.iata||route?.airline?.icao||prefixOf(cs),route?.airline?.name||"",cs)||"UNKNOWN AIRLINE";
+  const origin=route?.origin?.iata_code||route?.origin?.icao_code||"";
+  const dest=route?.destination?.iata_code||route?.destination?.icao_code||"";
+  const model=types[p.t]||p.t||"AIRCRAFT";
+  const routeText=origin&&dest?origin+" → "+dest:"ROUTE DATA UNAVAILABLE";
+  const alt=typeof p.alt_baro==="number"?Math.round(p.alt_baro).toLocaleString()+" FT":"ALTITUDE N/A";
+  const gs=typeof p.gs==="number"?Math.round(p.gs)+" KNOTS":"SPEED N/A";
+  return "✈ "+airline+" • "+(cs||"FLIGHT UNKNOWN")+" • "+model+" • "+routeText+" • "+alt+" • "+gs;
+ });
+ if(!headlineItems.length)headlineItems=["✈ NO AIRCRAFT DATA AVAILABLE • RC PRO GAMES AVIATION"];
+ headlineIndex=0;
+ const el=document.getElementById("tickerText");
+ if(el)el.textContent=headlineItems[0]+" • RC PRO GAMES AVIATION •";
+ if(headlineTimer)clearInterval(headlineTimer);
+ headlineTimer=setInterval(()=>{
+  headlineIndex=(headlineIndex+1)%headlineItems.length;
+  const ticker=document.querySelector(".ticker");
+  if(ticker){ticker.style.animation="none";void ticker.offsetWidth;ticker.style.animation="";}
+  if(el)el.textContent=headlineItems[headlineIndex]+" • RC PRO GAMES AVIATION •";
+ },6000);
+}
+
 const types={
  A20N:"AIRBUS A320NEO",A21N:"AIRBUS A321NEO",A320:"AIRBUS A320",
  A321:"AIRBUS A321",A319:"AIRBUS A319",A333:"AIRBUS A330-300",
@@ -472,13 +498,7 @@ async function update(){
   hydrateAirlineLogos();
   document.getElementById("count").textContent=planes.length;
   document.getElementById("updated").textContent=new Date().toLocaleTimeString("en-IN");
-  const ticker=planes.map((p,i)=>{
-   const cs=(p.flight||"").trim(),airline=canonicalAirline(routes[i]?.airline?.iata||routes[i]?.airline?.icao||prefixOf(cs),routes[i]?.airline?.name||"",cs)||"UNKNOWN AIRLINE";
-   const o=routes[i]?.origin?.iata_code||routes[i]?.origin?.icao_code||"";
-   const d=routes[i]?.destination?.iata_code||routes[i]?.destination?.icao_code||"";
-   return [airline,cs,p.t||"",o&&d?o+" → "+d:""].filter(Boolean).join(" ");
-  });
-  document.getElementById("tickerText").textContent="✈ LIVE SKY TRAFFIC • "+ticker.join("  •  ")+" • RC PRO GAMES AVIATION •";
+  setRotatingHeadlines(planes,routes);
   const found=routes.filter(Boolean).length;
   status.textContent="LIVE DATA CONNECTED • "+planes.length+" AIRCRAFT • "+found+" ROUTE RECORDS • AUTO UPDATE ENABLED";
  }catch(e){status.textContent="CONNECTION ERROR: "+e.message+" • RETRYING…";}
