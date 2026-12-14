@@ -41,7 +41,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 .camera-stage{position:relative}
 .broadcast-lower{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;gap:3px;padding:0 0 5px;pointer-events:none}
 .broadcast-main{display:grid;grid-template-columns:minmax(105px,17%) 1fr;min-height:48px;background:rgba(0,0,0,.97);border-top:2px solid #444;box-shadow:0 -2px 12px #0008}
-.broadcast-tag{background:linear-gradient(180deg,#087fbd,#064b83);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:900;letter-spacing:.2px;line-height:1.15}.broadcast-tag .weather-place{font-size:clamp(7px,1vw,9px)}.broadcast-tag .weather-temp{font-size:clamp(14px,2vw,20px);margin:2px 0}.broadcast-tag .weather-desc{font-size:clamp(7px,1vw,9px)}
+.broadcast-tag{background:linear-gradient(180deg,#55c9ff,#1598df);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:900;letter-spacing:.2px;line-height:1.15}.broadcast-tag .weather-place{font-size:clamp(7px,1vw,9px)}.broadcast-tag .weather-icon{font-size:clamp(15px,2vw,21px);line-height:1}.broadcast-tag .weather-temp{font-size:clamp(14px,2vw,20px);margin:2px 0}.broadcast-tag .weather-desc{font-size:clamp(7px,1vw,9px)}
 .broadcast-fields{display:grid;grid-template-columns:1.1fr 1fr 1.35fr 1.1fr;align-items:center;gap:8px;padding:5px 10px;min-width:0}
 .broadcast-airline-wrap{display:flex;align-items:center;gap:7px;min-width:0}
 .broadcast-airline-logo{width:31px;height:25px;flex:0 0 31px;display:grid;place-items:center;background:#fff;border-radius:4px;padding:2px;overflow:hidden}
@@ -77,7 +77,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
  <div class="camera-stage"><video id="skyVideo" autoplay muted playsinline></video><canvas id="skyCanvas"></canvas>
   <div class="broadcast-lower">
    <div class="broadcast-main">
-    <div class="broadcast-tag" id="broadcastStatus"><span class="weather-place">NOIDA WEATHER</span><b class="weather-temp" id="weatherTemp">--°C</b><span class="weather-desc" id="weatherDesc">LOADING</span></div>
+    <div class="broadcast-tag" id="broadcastStatus"><span class="weather-place">NOIDA WEATHER</span><span class="weather-icon" id="weatherIcon">☀️</span><b class="weather-temp" id="weatherTemp">--°C</b><span class="weather-desc" id="weatherDesc">LOADING</span></div>
     <div class="broadcast-fields">
      <div class="broadcast-field"><small>AIRLINE / FLIGHT</small><div class="broadcast-airline-wrap"><div class="broadcast-airline-logo" id="broadcastLogo"><span class="broadcast-airline-code">AIR</span></div><b id="broadcastFlight">WAITING FOR DATA</b></div></div>
      <div class="broadcast-field"><small>ROUTE</small><b id="broadcastRoute">-- → --</b></div>
@@ -241,7 +241,7 @@ function setRotatingHeadlines(planes,routes){
   if(routeEl)routeEl.textContent="-- → --";
   if(typeEl)typeEl.textContent="--";
   if(liveEl)liveEl.textContent="SCANNING SKY";
-  if(statusEl)statusEl.innerHTML='<span class="weather-place">NOIDA WEATHER</span><b class="weather-temp" id="weatherTemp">--°C</b><span class="weather-desc" id="weatherDesc">LOADING</span>';
+  if(statusEl)statusEl.innerHTML='<span class="weather-place">NOIDA WEATHER</span><span class="weather-icon" id="weatherIcon">☀️</span><b class="weather-temp" id="weatherTemp">--°C</b><span class="weather-desc" id="weatherDesc">LOADING</span>';
   if(ticker)ticker.textContent="✈ NO AIRCRAFT IN CURRENT FEED • RC PRO GAMES AVIATION •";
   if(headlineTimer)clearInterval(headlineTimer);
   return;
@@ -570,6 +570,16 @@ document.getElementById("stopCamera").onclick=()=>stopSkyCamera();
 
 /* Live weather for Noida (near Sector 62); refresh every 10 minutes. */
 const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.5355&longitude=77.3910&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Asia%2FKolkata";
+function weatherIcon(code){
+ if(code===0)return "☀️";
+ if(code===1)return "🌤️";
+ if([2,3].includes(code))return "☁️";
+ if([45,48].includes(code))return "🌫️";
+ if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return "🌧️";
+ if([71,73,75,77,85,86].includes(code))return "❄️";
+ if([95,96,99].includes(code))return "⛈️";
+ return "🌤️";
+}
 function weatherLabel(code){
  if(code===0)return "CLEAR SKY";
  if([1,2,3].includes(code))return "CLOUDY";
