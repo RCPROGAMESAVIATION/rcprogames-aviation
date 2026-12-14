@@ -53,7 +53,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 .broadcast-secondary{height:31px;background:linear-gradient(110deg,#8b0000,#c91515,#8b0000);border-top:2px solid #ff7777;display:flex;align-items:center;overflow:hidden}
 .broadcast-secondary-label{background:#d94a55;color:white;font-size:clamp(8px,1.3vw,11px);font-weight:900;padding:0 9px;height:100%;display:flex;align-items:center;white-space:nowrap;flex:0 0 auto;position:relative;z-index:1}
 .broadcast-scroll{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;color:#fff;font-size:clamp(9px,1.5vw,12px);font-weight:800;text-align:center}
- .broadcast-scroll span{display:block;width:100%;white-space:nowrap;padding:0;opacity:1;transition:opacity .45s ease}
+ .broadcast-scroll span{display:flex;width:100%;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding:0;opacity:1;transition:opacity .45s ease}.broadcast-ticker-logo{width:22px;height:18px;flex:0 0 22px;object-fit:contain;background:#fff;border-radius:3px;padding:1px}.broadcast-ticker-code{display:inline-grid;place-items:center;min-width:22px;height:18px;padding:0 3px;background:#fff;color:#07547a;border-radius:3px;font-size:8px;font-weight:900}
 @media(max-width:520px){.broadcast-main{grid-template-columns:76px 1fr;min-height:42px}.broadcast-fields{grid-template-columns:1fr 1fr;gap:4px 8px;padding:4px 7px}.broadcast-field:nth-child(3),.broadcast-field:nth-child(4){display:none}.broadcast-secondary{height:27px}}
 
 #skyVideo,#skyCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -274,7 +274,13 @@ function setRotatingHeadlines(planes,routes){
   const showTicker=()=>{
    ticker.style.opacity="0";
    setTimeout(()=>{
-    ticker.textContent=headlines[tickerIndex%headlines.length]+" • RC PRO GAMES AVIATION";
+    const tickerItem=items[tickerIndex%items.length];
+    const tickerFile=airlineLogoFiles[tickerItem.airline];
+    const tickerCode=(tickerItem.cs||"AIR").replace(/[^A-Z0-9]/g,"").slice(0,3)||"AIR";
+    const tickerLogo=tickerFile
+     ? '<img class="broadcast-ticker-logo" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(tickerFile)+'" alt="'+esc(tickerItem.airline)+' logo" onerror="this.outerHTML=\'<span class=&quot;broadcast-ticker-code&quot;>'+tickerCode+'</span>\'">'
+     : '<span class="broadcast-ticker-code">'+tickerCode+'</span>';
+    ticker.innerHTML=tickerLogo+'<span>'+esc(headlines[tickerIndex%headlines.length])+'</span>';
     ticker.style.opacity="1";
     tickerIndex=(tickerIndex+1)%headlines.length;
    },450);
