@@ -120,7 +120,7 @@ AIRCRAFT FEED AUTO-UPDATE: 15 SECONDS • AIRPORT DATABASE REFRESH: 24 HOURS
 "use strict";
 
 /* YOUR EXISTING LIVE AIRCRAFT WORKER */
-const API="https://api.adsb.lol/v2/point/28.562197/77.374073/100";
+const API="https://dry-block-2524.ry3196718.workers.dev/";
 const ROUTE_API="https://api.adsbdb.com/v0/callsign/";
 const AIRPORTS_CSV="https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv";
 const COUNTRIES_CSV="https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/countries.csv";
@@ -628,7 +628,7 @@ async function update(){
   if(!Array.isArray(data.ac))throw new Error(data.msg||"ADS-B response format is unavailable");
   const planes=data.ac.filter(p=>typeof p.lat==="number"&&typeof p.lon==="number"&&(p.seen==null||p.seen<90));
   planes.sort((a,b)=>(a.dst??99999)-(b.dst??99999));
-  status.textContent="ADS-B.LOL LIVE FEED • "+planes.length+" AIRCRAFT WITH RECENT POSITIONS • CHECKING ROUTES…";
+  status.textContent="LIVE AIRCRAFT WORKER CONNECTED • "+planes.length+" AIRCRAFT WITH RECENT POSITIONS • CHECKING ROUTES…";
   const routes=await Promise.all(planes.map(p=>getRoute(p.flight)));
   document.getElementById("aircraft").innerHTML=planes.length?
    planes.map((p,i)=>card(p,routes[i])).join(""):"<div class='plane'>No aircraft available in the current ADS-B feed.</div>";
@@ -637,7 +637,7 @@ async function update(){
   document.getElementById("updated").textContent=new Date().toLocaleTimeString("en-IN");
   setRotatingHeadlines(planes,routes);
   const found=routes.filter(Boolean).length;
-  status.textContent="LIVE ADS-B.LOL DATA • "+planes.length+" AIRCRAFT WITH RECENT POSITIONS • "+found+" ROUTE RECORDS • CENTER: NOIDA • RADIUS: 100 NM • REFRESH: 60 SEC";
+  status.textContent="LIVE AIRCRAFT DATA • "+planes.length+" AIRCRAFT WITH RECENT POSITIONS • "+found+" ROUTE RECORDS • CENTER: NOIDA SECTOR 49 • AUTO UPDATE ENABLED";
  }catch(e){status.textContent="CONNECTION ERROR: "+e.message+" • RETRYING…";}
  finally{busy=false;}
 }
