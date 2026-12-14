@@ -43,6 +43,10 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 .broadcast-main{display:grid;grid-template-columns:minmax(105px,17%) 1fr;min-height:48px;background:rgba(10,65,145,.96);border-top:2px solid #63baff;box-shadow:0 -2px 12px #0008}
 .broadcast-tag{background:#e5a52b;color:#111;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;font-weight:900;font-size:clamp(9px,1.7vw,14px);letter-spacing:.4px}
 .broadcast-fields{display:grid;grid-template-columns:1.1fr 1fr 1.35fr 1.1fr;align-items:center;gap:8px;padding:5px 10px;min-width:0}
+.broadcast-airline-wrap{display:flex;align-items:center;gap:7px;min-width:0}
+.broadcast-airline-logo{width:31px;height:25px;flex:0 0 31px;display:grid;place-items:center;background:#fff;border-radius:4px;padding:2px;overflow:hidden}
+.broadcast-airline-logo img{width:100%;height:100%;object-fit:contain}
+.broadcast-airline-code{font-size:9px;font-weight:900;color:#07547a}
 .broadcast-field{min-width:0}
 .broadcast-field small{display:block;color:#b9d9ff;font-size:clamp(7px,1.15vw,10px);font-weight:700;letter-spacing:1px;margin-bottom:3px}
 .broadcast-field b{display:block;color:#fff;font-size:clamp(9px,1.8vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -75,7 +79,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
    <div class="broadcast-main">
     <div class="broadcast-tag" id="broadcastStatus">LIVE<br>TRACKING</div>
     <div class="broadcast-fields">
-     <div class="broadcast-field"><small>AIRLINE / FLIGHT</small><b id="broadcastFlight">WAITING FOR DATA</b></div>
+     <div class="broadcast-field"><small>AIRLINE / FLIGHT</small><div class="broadcast-airline-wrap"><div class="broadcast-airline-logo" id="broadcastLogo"><span class="broadcast-airline-code">AIR</span></div><b id="broadcastFlight">WAITING FOR DATA</b></div></div>
      <div class="broadcast-field"><small>ROUTE</small><b id="broadcastRoute">-- → --</b></div>
      <div class="broadcast-field"><small>AIRCRAFT</small><b id="broadcastType">--</b></div>
      <div class="broadcast-field"><small>LIVE STATUS</small><b id="broadcastLive">SCANNING SKY</b></div>
@@ -246,6 +250,15 @@ function setRotatingHeadlines(planes,routes){
  const show=()=>{
   const item=items[index%items.length];
   if(flight)flight.textContent=item.airline+" • "+(item.cs||"FLIGHT N/A");
+  const logo=document.getElementById("broadcastLogo");
+  if(logo){
+   const file=airlineLogoFiles[item.airline];
+   const code=(item.cs||"AIR").replace(/[^A-Z0-9]/g,"").slice(0,3)||"AIR";
+   if(file){
+    const src="https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file);
+    logo.innerHTML='<img src="'+src+'" alt="'+item.airline+' logo" onerror="this.parentNode.innerHTML=\'<span class=&quot;broadcast-airline-code&quot;>'+code+'</span>\'">';
+   }else logo.innerHTML='<span class="broadcast-airline-code">'+code+'</span>';
+  }
   if(routeEl)routeEl.textContent=item.origin+" → "+item.dest;
   if(typeEl)typeEl.textContent=item.model;
   if(liveEl)liveEl.textContent=item.alt+" • "+item.gs;
