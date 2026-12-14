@@ -273,7 +273,8 @@ function setRotatingHeadlines(planes,routes){
   if(routeEl)routeEl.textContent=item.origin+" → "+item.dest;
   if(typeEl)typeEl.textContent=item.model;
   if(liveEl)liveEl.textContent=item.alt+" • "+item.gs;
-  if(statusEl)statusEl.innerHTML='<span class="weather-place">NOIDA WEATHER</span><b class="weather-temp" id="weatherTemp">--°C</b><span class="weather-desc" id="weatherDesc">LOADING</span>';
+  // Keep the weather panel intact while airline headlines rotate.
+  // Replacing its innerHTML here used to remove the weather icon and reset its live values.
   index=(index+1)%items.length;
  };
  show();
@@ -582,7 +583,7 @@ document.getElementById("stopCamera").onclick=()=>stopSkyCamera();
 
 
 /* Live weather for Noida (near Sector 62); refresh every 10 minutes. */
-const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.5355&longitude=77.3910&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Asia%2FKolkata";
+const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.5680&longitude=77.3670&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&temperature_unit=celsius&wind_speed_unit=kmh&timezone=Asia%2FKolkata";
 function weatherIcon(code){
  if(code===0)return "☀️";
  if(code===1)return "🌤️";
@@ -611,11 +612,15 @@ async function updateWeather(){
   if(!response.ok)throw new Error("Weather unavailable");
   const data=await response.json(),w=data.current;
   if(!w)throw new Error("No current weather");
+  const icon=document.getElementById("weatherIcon");
   if(temp)temp.textContent=Math.round(w.temperature_2m)+"°C";
   if(desc)desc.textContent=weatherLabel(w.weather_code)+" • WIND "+Math.round(w.wind_speed_10m)+" KM/H";
+  if(icon)icon.textContent=weatherIcon(w.weather_code);
  }catch(e){
+  const icon=document.getElementById("weatherIcon");
   if(temp)temp.textContent="--°C";
   if(desc)desc.textContent="WEATHER UNAVAILABLE";
+  if(icon)icon.textContent="🌡️";
  }
 }
 
