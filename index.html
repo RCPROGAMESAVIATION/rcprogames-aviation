@@ -246,9 +246,10 @@ function setRotatingHeadlines(planes,routes){
   if(headlineTimer)clearInterval(headlineTimer);
   return;
  }
- let index=0;
+ let index=0,currentHeadlineIndex=0;
  const show=()=>{
-  const item=items[index%items.length];
+  currentHeadlineIndex=index%items.length;
+  const item=items[currentHeadlineIndex];
   if(flight)flight.textContent=item.airline+" • "+(item.cs||"FLIGHT N/A");
   const logo=document.getElementById("broadcastLogo");
   if(logo){
@@ -269,20 +270,24 @@ function setRotatingHeadlines(planes,routes){
  if(headlineTimer)clearInterval(headlineTimer);
  headlineTimer=setInterval(show,7000);
  if(ticker){
-  const headlines=items.map(x=>"✈ "+x.airline+" • "+(x.cs||"FLIGHT N/A")+" • "+x.origin+" → "+x.dest+" • "+x.model+" • "+x.alt+" • "+x.gs);
-  let tickerIndex=0;
   const showTicker=()=>{
+   const otherCount=items.length-1;
    ticker.style.opacity="0";
    setTimeout(()=>{
-    const tickerItem=items[tickerIndex%items.length];
-    const tickerFile=airlineLogoFiles[tickerItem.airline];
-    const tickerCode=(tickerItem.cs||"AIR").replace(/[^A-Z0-9]/g,"").slice(0,3)||"AIR";
-    const tickerLogo=tickerFile
-     ? '<img class="broadcast-ticker-logo" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(tickerFile)+'" alt="'+esc(tickerItem.airline)+' logo" onerror="this.outerHTML=\'<span class=&quot;broadcast-ticker-code&quot;>'+tickerCode+'</span>\'">'
-     : '<span class="broadcast-ticker-code">'+tickerCode+'</span>';
-    ticker.innerHTML=tickerLogo+'<span>'+esc(headlines[tickerIndex%headlines.length])+'</span>';
+    if(otherCount<=0){
+     ticker.innerHTML='<span class="broadcast-ticker-code">INFO</span><span>OTHER AIRCRAFT • NO SECOND AIRCRAFT IN CURRENT FEED</span>';
+    }else{
+     const otherIndex=(currentHeadlineIndex+1)%items.length;
+     const other=items[otherIndex];
+     const line="✈ "+other.airline+" • "+(other.cs||"FLIGHT N/A")+" • "+other.origin+" → "+other.dest+" • "+other.model+" • "+other.alt+" • "+other.gs;
+     const file=airlineLogoFiles[other.airline];
+     const code=(other.cs||"AIR").replace(/[^A-Z0-9]/g,"").slice(0,3)||"AIR";
+     const logo=file
+      ? '<img class="broadcast-ticker-logo" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'" alt="'+esc(other.airline)+' logo" onerror="this.outerHTML=\'<span class=&quot;broadcast-ticker-code&quot;>'+code+'</span>\'">'
+      : '<span class="broadcast-ticker-code">'+code+'</span>';
+     ticker.innerHTML=logo+'<span>'+esc(line)+'</span>';
+    }
     ticker.style.opacity="1";
-    tickerIndex=(tickerIndex+1)%headlines.length;
    },450);
   };
   showTicker();
