@@ -17,6 +17,13 @@ body{margin:0;padding:12px;background:#030b14;color:#fff;font-family:Arial,sans-
 #status{font-size:11px;color:#a7d5eb;margin:12px 2px;line-height:1.6}
 .dbstatus{background:#0b1b2a;border:1px solid #24445b;padding:9px;border-radius:8px;font-size:11px;color:#c6e8f8;margin:10px 0}
 h3{color:#65dcff;font-size:14px;margin:17px 2px 9px}
+
+.aircraft-tools{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+#aircraftSearch{flex:1;min-width:190px;background:#10283d;color:#fff;border:1px solid #287092;border-radius:8px;padding:12px;font-size:13px;outline:none}
+#aircraftSearch:focus{border-color:#65dcff;box-shadow:0 0 0 2px #65dcff33}
+#clearAircraftSearch{padding:11px 13px}
+#filterStatus{width:100%;font-size:10px;color:#a7d5eb}
+
 #aircraft{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
 .plane{background:linear-gradient(145deg,#112c42,#071521);border:1px solid #28516c;border-radius:12px;padding:13px;min-width:0}
 .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -131,6 +138,13 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 <div id="status">Connecting to live aircraft feed…</div>
 
 <h3>✈ ALL AIRCRAFT IN THE SKY</h3>
+
+<div class="aircraft-tools">
+ <input id="aircraftSearch" type="search" placeholder="🔎 Search flight, airline, aircraft, registration…" autocomplete="off">
+ <button id="clearAircraftSearch" type="button">CLEAR</button>
+ <div id="filterStatus">Showing all detected aircraft</div>
+</div>
+
 <div id="aircraft"></div>
 
 <div class="ticker"><span id="tickerText">✈ RC PRO GAMES AVIATION • WORLDWIDE AIRPORT DATABASE • LIVE SKY TRAFFIC •</span></div>
@@ -804,6 +818,32 @@ async function updateWeather(){
  }
 }
 
+
+/* Aircraft card search: filters the currently loaded live aircraft without changing feed data. */
+const aircraftSearch=document.getElementById("aircraftSearch");
+const filterStatus=document.getElementById("filterStatus");
+function filterAircraftCards(){
+ const query=(aircraftSearch?.value||"").trim().toLowerCase();
+ const cards=[...document.querySelectorAll("#aircraft .plane")];
+ let shown=0;
+ cards.forEach(el=>{
+  const match=!query||el.textContent.toLowerCase().includes(query);
+  el.hidden=!match;
+  if(match)shown++;
+ });
+ if(filterStatus){
+  filterStatus.textContent=query
+   ?"Showing "+shown+" of "+cards.length+" aircraft matching “"+aircraftSearch.value.trim()+"”"
+   :"Showing all "+cards.length+" detected aircraft";
+ }
+}
+aircraftSearch?.addEventListener("input",filterAircraftCards);
+document.getElementById("clearAircraftSearch")?.addEventListener("click",()=>{
+ if(aircraftSearch)aircraftSearch.value="";
+ filterAircraftCards();
+ aircraftSearch?.focus();
+});
+
 let aircraftUpdateId=0;
 async function update(){
  if(busy)return;busy=true;
@@ -819,6 +859,7 @@ async function update(){
   document.getElementById("aircraft").innerHTML=planes.length?
    planes.map(p=>card(p,null)).join(""):"<div class='plane'>No aircraft available in the current ADS-B feed.</div>";
   hydrateAirlineLogos();
+  filterAircraftCards();
   document.getElementById("count").textContent=planes.length;
   document.getElementById("updated").textContent=new Date().toLocaleTimeString("en-IN");
   setRotatingHeadlines(planes,noRoutes);
@@ -829,6 +870,7 @@ async function update(){
     if(updateId!==aircraftUpdateId)return;
     document.getElementById("aircraft").innerHTML=planes.map((p,i)=>card(p,routes[i])).join("");
     hydrateAirlineLogos();
+    filterAircraftCards();
     setRotatingHeadlines(planes,routes);
     status.textContent="LIVE DATA CONNECTED • "+planes.length+" AIRCRAFT • "+routes.filter(Boolean).length+" ROUTE RECORDS • AUTO UPDATE ENABLED";
    });
