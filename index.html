@@ -56,7 +56,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 .camera-stage{position:relative}.camera-brand-bug{position:absolute;top:22px;left:auto;right:16px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}.camera-brand-mark{width:76px;height:76px;display:block;object-fit:contain;clip-path:circle(39% at 50% 39%);filter:drop-shadow(0 2px 5px #000)}@media(max-width:420px){.camera-brand-bug{top:17px;left:auto;right:10px;gap:6px}.camera-brand-mark{width:64px;height:64px;object-fit:contain;clip-path:circle(39% at 50% 39%)}}
 .headline-box{margin:12px 0;background:#0b1b2a;border:1px solid #28516c;border-radius:12px;padding:10px;overflow:hidden}.headline-heading{font-size:12px;font-weight:900;color:#65dcff;margin-bottom:8px}.broadcast-lower{position:relative;left:auto;right:auto;bottom:auto;z-index:1;display:flex;flex-direction:column;gap:3px;padding:0;pointer-events:none}
 .broadcast-main{display:grid;grid-template-columns:minmax(105px,17%) 1fr;min-height:48px;background:rgba(0,0,0,.97);border-top:2px solid #444;box-shadow:0 -2px 12px #0008}
-.broadcast-tag{background:linear-gradient(180deg,#55c9ff,#1598df);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:900;letter-spacing:.2px;line-height:1.15}.broadcast-tag .weather-place{font-size:clamp(7px,1vw,9px)}.broadcast-tag .weather-icon{font-size:clamp(15px,2vw,21px);line-height:1}.broadcast-tag .weather-temp{font-size:clamp(14px,2vw,20px);margin:2px 0}.broadcast-tag .weather-desc{font-size:clamp(7px,1vw,9px)}
+.broadcast-tag{background:linear-gradient(180deg,#55c9ff,#1598df);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:900;letter-spacing:.2px;line-height:1.15}.broadcast-tag .weather-place{font-size:clamp(7px,1vw,9px)}.broadcast-tag .weather-icon{font-size:clamp(15px,2vw,21px);line-height:1}.broadcast-tag .weather-temp{font-size:clamp(14px,2vw,20px);margin:2px 0}.broadcast-tag .weather-desc{font-size:clamp(7px,1vw,9px);white-space:pre-line;line-height:1.25}
 .broadcast-fields{display:grid;grid-template-columns:1.1fr 1fr 1.35fr 1.1fr;align-items:center;gap:8px;padding:5px 10px;min-width:0}
 .broadcast-airline-wrap{display:flex;align-items:center;gap:7px;min-width:0}
 .broadcast-airline-logo{width:31px;height:25px;flex:0 0 31px;display:grid;place-items:center;background:#fff;border-radius:4px;padding:2px;overflow:hidden}
@@ -545,28 +545,34 @@ function card(p,route){
 
 
 /* Live weather for Noida (near Sector 62); refresh every 10 minutes. */
-const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.5680&longitude=77.3670&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&temperature_unit=celsius&wind_speed_unit=kmh&timezone=Asia%2FKolkata";
-function weatherIcon(code,isDay){
+const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.5680&longitude=77.3670&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=temperature_2m_min,temperature_2m_max,sunrise,sunset&forecast_days=1&temperature_unit=celsius&wind_speed_unit=kmh&timezone=Asia%2FKolkata";
+function weatherIcon(code,isDay,humidity){
+ if(humidity>=90||[45,48].includes(code))return "🌫️";
  if(code===0)return isDay?"☀️":"🌙";
  if(code===1)return isDay?"🌤️":"🌙";
  if([2,3].includes(code))return "☁️";
- if([45,48].includes(code))return "🌫️";
  if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return "🌧️";
  if([71,73,75,77,85,86].includes(code))return "❄️";
  if([95,96,99].includes(code))return "⛈️";
  return isDay?"🌤️":"🌙";
 }
-function weatherLabel(code,isDay){
+function weatherLabel(code,isDay,humidity){
  const period=isDay?"DAY":"NIGHT";
  let condition="WEATHER";
- if(code===0)condition="CLEAR SKY";
+ if(humidity>=90||[45,48].includes(code))condition="FOG";
+ else if(humidity>=82)condition="MIST";
+ else if(code===0)condition="CLEAR SKY";
  else if([1,2,3].includes(code))condition="CLOUDY";
- else if([45,48].includes(code))condition="FOGGY";
  else if([51,53,55,56,57].includes(code))condition="DRIZZLE";
  else if([61,63,65,66,67,80,81,82].includes(code))condition="RAIN";
  else if([71,73,75,77,85,86].includes(code))condition="SNOW";
  else if([95,96,99].includes(code))condition="THUNDER";
  return period+" • "+condition;
+}
+function shortWeatherTime(value){
+ if(!value)return "--:--";
+ const d=new Date(value);
+ return d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true}).replace(" ","");
 }
 async function updateWeather(){
  const temp=document.getElementById("weatherTemp");
@@ -576,15 +582,18 @@ async function updateWeather(){
  try{
   const response=await fetch(WEATHER_API,{cache:"no-store",signal:controller.signal});
   if(!response.ok)throw new Error("Weather unavailable");
-  const data=await response.json(),w=data.current;
+  const data=await response.json(),w=data.current,d=data.daily;
   if(!w)throw new Error("No current weather");
   const icon=document.getElementById("weatherIcon");
   if(temp)temp.textContent=Math.round(w.temperature_2m)+"°C";
-  const isDay=Number(w.is_day)===1;
+  const isDay=Number(w.is_day)===1,humidity=Number(w.relative_humidity_2m)||0;
   document.body.classList.toggle("day-mode",isDay);
   document.body.classList.toggle("night-mode",!isDay);
-  if(desc)desc.textContent=weatherLabel(w.weather_code,isDay)+" • WIND "+Math.round(w.wind_speed_10m)+" KM/H";
-  if(icon)icon.textContent=weatherIcon(w.weather_code,isDay);
+  const low=d?.temperature_2m_min?.[0],high=d?.temperature_2m_max?.[0];
+  const sunrise=shortWeatherTime(d?.sunrise?.[0]),sunset=shortWeatherTime(d?.sunset?.[0]);
+  const range=Number.isFinite(low)&&Number.isFinite(high)?"LOW "+Math.round(low)+"° / HIGH "+Math.round(high)+"°":"";
+  if(desc)desc.textContent=weatherLabel(w.weather_code,isDay,humidity)+" • "+range+"\\n↑ "+sunrise+"  ↓ "+sunset;
+  if(icon)icon.textContent=weatherIcon(w.weather_code,isDay,humidity);
  }catch(e){
   const icon=document.getElementById("weatherIcon");
   if(temp)temp.textContent="--°C";
