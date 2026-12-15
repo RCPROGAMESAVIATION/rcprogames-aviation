@@ -564,6 +564,26 @@ function card(p,route){
 /* Rear-camera AI object detection. This identifies the "airplane" object class only. */
 let skyStream=null, skyModel=null, skyDetecting=false, skyBusy=false;
 let mediaRecorder=null, recordedChunks=[], lastRecordingUrl=null, stopCameraAfterRecording=false;
+let recordingWakeLock=null;
+async function keepScreenAwake(){
+ if(!("wakeLock" in navigator))return false;
+ try{
+  if(recordingWakeLock)await recordingWakeLock.release().catch(()=>{});
+  recordingWakeLock=await navigator.wakeLock.request("screen");
+  recordingWakeLock.addEventListener("release",()=>{recordingWakeLock=null;});
+  return true;
+ }catch(e){recordingWakeLock=null;return false;}
+}
+async function releaseRecordingWakeLock(){
+ if(recordingWakeLock){
+  try{await recordingWakeLock.release();}catch(e){}
+  recordingWakeLock=null;
+ }
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"&&mediaRecorder?.state==="recording")keepScreenAwake();
+});
+
 const recordButton=document.getElementById("recordButton");
 const recordStatus=document.getElementById("recordStatus");
 const recordDownload=document.getElementById("recordDownload");
@@ -690,7 +710,7 @@ function startPlaneRecording(){
   mediaRecorder=new MediaRecorder(recordingStream,recorderOptions);
   mediaRecorder.onerror=e=>{recordStatus.textContent="Recording error: "+(e.error?.message||"Browser recording failed.");};
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
-  mediaRecorder.onstop=()=>{
+  mediaRecorder.onstop=()=>{\n   releaseRecordingWakeLock();
    if(compositeFrame)cancelAnimationFrame(compositeFrame);
    compositeFrame=null;
    if(compositeStream){compositeStream.getTracks().forEach(t=>{if(t!==skyStream?.getAudioTracks()?.[0])t.stop();});compositeStream=null;}
@@ -726,7 +746,7 @@ function startPlaneRecording(){
   recordDownload.style.display="none";
   recordDownload.removeAttribute("href");
   recordDownload.textContent="⬇ DOWNLOAD VIDEO";
-  mediaRecorder.start(1000);
+  mediaRecorder.start(5000);\n  keepScreenAwake();
   recordButton.textContent="■ STOP & SAVE VIDEO";
   recordStatus.textContent="🔴 Recording चालू • "+(fastMode?"FAST DOWNLOAD mode: छोटी फाइल, जल्दी डाउनलोड।":"HD mode: बेहतर clarity, बड़ी फाइल।")+" वीडियो और microphone audio सेव होंगे।";
  }catch(e){
