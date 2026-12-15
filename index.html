@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 body{margin:0;padding:12px;background:#030b14;color:#fff;font-family:Arial,sans-serif}
 .header{background:linear-gradient(100deg,#06345b,#078dbb);padding:17px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.brand{font-size:18px;font-weight:800}.sub{font-size:10px;color:#c4edff;margin-top:6px;letter-spacing:.5px}
+.brand{font-size:18px;font-weight:800}.sub{font-size:10px;color:#c4edff;margin-top:6px;letter-spacing:.5px}.brand-left{display:flex;align-items:center;gap:12px;min-width:0}.brand-mark{width:72px;height:72px;flex:0 0 72px;display:block}.brand-copy{min-width:0}@media(max-width:420px){.brand-mark{width:58px;height:58px;flex-basis:58px}.brand-left{gap:9px}.brand{font-size:14px}.sub{font-size:8px}}
 .live{font-size:12px;font-weight:bold;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .stat{text-align:center;background:#10283d;padding:11px 5px;border-radius:8px}
@@ -68,8 +68,18 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 </head>
 <body>
 <div class="header">
- <div><div class="brand">✈ RC PRO GAMES AVIATION</div><div class="sub">GLOBAL AIRPORT DATABASE • LIVE SKY TRAFFIC</div></div>
+ <div class="brand-left">
+  <svg class="brand-mark" viewBox="0 0 200 200" role="img" aria-label="RC PRO logo">
+   <circle cx="100" cy="100" r="91" fill="#050505" stroke="#fff" stroke-width="9"/>
+   <path d="M100 22 L106 55 L174 64 L174 70 L108 66 L108 83 L132 96 L132 101 L104 94 L100 108 L96 94 L68 101 L68 96 L92 83 L92 66 L26 70 L26 64 L94 55 Z" fill="#fff"/>
+   <circle cx="49" cy="67" r="9" fill="#050505" stroke="#fff" stroke-width="5"/><circle cx="151" cy="67" r="9" fill="#050505" stroke="#fff" stroke-width="5"/>
+   <text x="100" y="128" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="52" font-weight="900" font-style="italic">RC</text>
+   <text x="100" y="174" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="49" font-weight="900" font-style="italic">PRO</text>
+  </svg>
+  <div class="brand-copy"><div class="brand">RC PRO GAMES AVIATION</div><div class="sub">GLOBAL AIRPORT DATABASE • LIVE SKY TRAFFIC</div></div>
+ </div>
  <div class="live">🔴 LIVE</div>
+</div>
 </div>
 
 
