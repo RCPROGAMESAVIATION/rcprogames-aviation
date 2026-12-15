@@ -605,7 +605,11 @@ function stopSkyCamera(){
 }
 let compositeCanvas=null, compositeCtx=null, compositeFrame=null, compositeStream=null;
 function drawBroadcastRecording(){
- if(!compositeCanvas||!skyVideo||skyVideo.readyState<2)return;
+ if(!compositeCanvas||!compositeCtx)return;
+ // Schedule the next frame first so a temporarily-not-ready camera frame
+ // never stops the recording animation loop.
+ compositeFrame=requestAnimationFrame(drawBroadcastRecording);
+ if(!skyVideo||skyVideo.readyState<2)return;
  const ctx=compositeCtx,w=compositeCanvas.width,h=compositeCanvas.height;
  ctx.drawImage(skyVideo,0,0,w,h);
  if(skyCanvas.width&&skyCanvas.height)ctx.drawImage(skyCanvas,0,0,w,h);
@@ -617,7 +621,7 @@ function drawBroadcastRecording(){
  ctx.save();
  const logo=document.querySelector(".camera-brand-mark");
  if(logo&&logo.complete&&logo.naturalWidth){ctx.drawImage(logo,24,24,116,116);}
- ctx.fillStyle="#f00018";ctx.beginPath();ctx.roundRect(24,150,112,42,10);ctx.fill();
+ ctx.fillStyle="#f00018";ctx.fillRect(24,150,112,42);
  ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="900 22px Arial";ctx.fillText("◉ LIVE",80,178);
  ctx.restore();
  const y=h-116;
