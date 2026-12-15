@@ -8,6 +8,17 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:12px;background:#030b14;color:#fff;font-family:Arial,sans-serif}
+body.day-mode{background:linear-gradient(180deg,#075b91 0%,#087eae 34%,#07324f 100%);color:#fff}
+body.night-mode{background:#000;color:#fff}
+body.day-mode .header{background:linear-gradient(100deg,#0878b8,#13a9df)}
+body.night-mode .header{background:linear-gradient(100deg,#050505,#171717)}
+body.day-mode .headline-box{border-color:#178fc3}
+body.night-mode .headline-box{border-color:#303030}
+body.day-mode .stat{background:#0b4265}
+body.night-mode .stat{background:#101010;border:1px solid #292929}
+body.day-mode .plane{border-color:#167aa6}
+body.night-mode .plane{background:linear-gradient(145deg,#171717,#050505);border-color:#303030}
+body,body .header,body .stat,body .plane,body .headline-box{transition:background .6s ease,border-color .6s ease}
 .header{background:linear-gradient(100deg,#06345b,#078dbb);padding:17px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{font-size:18px;font-weight:800}.sub{font-size:10px;color:#c4edff;margin-top:6px;letter-spacing:.5px}.brand-left{display:flex;align-items:center;gap:12px;min-width:0}.brand-mark{width:72px;height:72px;flex:0 0 72px;display:block}.brand-copy{min-width:0}@media(max-width:420px){.brand-mark{width:58px;height:58px;flex-basis:58px}.brand-left{gap:9px}.brand{font-size:14px}.sub{font-size:8px}}
 .live{font-size:12px;font-weight:bold;white-space:nowrap}
@@ -568,6 +579,8 @@ async function updateWeather(){
   const icon=document.getElementById("weatherIcon");
   if(temp)temp.textContent=Math.round(w.temperature_2m)+"°C";
   const isDay=Number(w.is_day)===1;
+  document.body.classList.toggle("day-mode",isDay);
+  document.body.classList.toggle("night-mode",!isDay);
   if(desc)desc.textContent=weatherLabel(w.weather_code,isDay)+" • WIND "+Math.round(w.wind_speed_10m)+" KM/H";
   if(icon)icon.textContent=weatherIcon(w.weather_code,isDay);
  }catch(e){
