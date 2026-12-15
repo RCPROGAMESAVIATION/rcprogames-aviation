@@ -534,26 +534,28 @@ function card(p,route){
 
 
 /* Live weather for Noida (near Sector 62); refresh every 10 minutes. */
-const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.5680&longitude=77.3670&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&temperature_unit=celsius&wind_speed_unit=kmh&timezone=Asia%2FKolkata";
-function weatherIcon(code){
- if(code===0)return "☀️";
- if(code===1)return "🌤️";
+const WEATHER_API="https://api.open-meteo.com/v1/forecast?latitude=28.5680&longitude=77.3670&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&temperature_unit=celsius&wind_speed_unit=kmh&timezone=Asia%2FKolkata";
+function weatherIcon(code,isDay){
+ if(code===0)return isDay?"☀️":"🌙";
+ if(code===1)return isDay?"🌤️":"🌙";
  if([2,3].includes(code))return "☁️";
  if([45,48].includes(code))return "🌫️";
  if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return "🌧️";
  if([71,73,75,77,85,86].includes(code))return "❄️";
  if([95,96,99].includes(code))return "⛈️";
- return "🌤️";
+ return isDay?"🌤️":"🌙";
 }
-function weatherLabel(code){
- if(code===0)return "CLEAR SKY";
- if([1,2,3].includes(code))return "CLOUDY";
- if([45,48].includes(code))return "FOGGY";
- if([51,53,55,56,57].includes(code))return "DRIZZLE";
- if([61,63,65,66,67,80,81,82].includes(code))return "RAIN";
- if([71,73,75,77,85,86].includes(code))return "SNOW";
- if([95,96,99].includes(code))return "THUNDER";
- return "WEATHER";
+function weatherLabel(code,isDay){
+ const period=isDay?"DAY":"NIGHT";
+ let condition="WEATHER";
+ if(code===0)condition="CLEAR SKY";
+ else if([1,2,3].includes(code))condition="CLOUDY";
+ else if([45,48].includes(code))condition="FOGGY";
+ else if([51,53,55,56,57].includes(code))condition="DRIZZLE";
+ else if([61,63,65,66,67,80,81,82].includes(code))condition="RAIN";
+ else if([71,73,75,77,85,86].includes(code))condition="SNOW";
+ else if([95,96,99].includes(code))condition="THUNDER";
+ return period+" • "+condition;
 }
 async function updateWeather(){
  const temp=document.getElementById("weatherTemp");
@@ -565,8 +567,9 @@ async function updateWeather(){
   if(!w)throw new Error("No current weather");
   const icon=document.getElementById("weatherIcon");
   if(temp)temp.textContent=Math.round(w.temperature_2m)+"°C";
-  if(desc)desc.textContent=weatherLabel(w.weather_code)+" • WIND "+Math.round(w.wind_speed_10m)+" KM/H";
-  if(icon)icon.textContent=weatherIcon(w.weather_code);
+  const isDay=Number(w.is_day)===1;
+  if(desc)desc.textContent=weatherLabel(w.weather_code,isDay)+" • WIND "+Math.round(w.wind_speed_10m)+" KM/H";
+  if(icon)icon.textContent=weatherIcon(w.weather_code,isDay);
  }catch(e){
   const icon=document.getElementById("weatherIcon");
   if(temp)temp.textContent="--°C";
