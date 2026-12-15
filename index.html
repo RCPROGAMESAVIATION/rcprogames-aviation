@@ -723,7 +723,8 @@ function startPlaneRecording(){
   mediaRecorder=new MediaRecorder(recordingStream,recorderOptions);
   mediaRecorder.onerror=e=>{recordStatus.textContent="Recording error: "+(e.error?.message||"Browser recording failed.");};
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
-  mediaRecorder.onstop=()=>{\n   releaseRecordingWakeLock();
+  mediaRecorder.onstop=()=>{
+   releaseRecordingWakeLock();
    if(compositeFrame)cancelAnimationFrame(compositeFrame);
    compositeFrame=null;
    if(compositeStream){compositeStream.getTracks().forEach(t=>{if(t!==skyStream?.getAudioTracks()?.[0])t.stop();});compositeStream=null;}
@@ -759,7 +760,8 @@ function startPlaneRecording(){
   recordDownload.style.display="none";
   recordDownload.removeAttribute("href");
   recordDownload.textContent="⬇ DOWNLOAD VIDEO";
-  mediaRecorder.start(5000);\n  keepScreenAwake();
+  mediaRecorder.start(5000);
+  keepScreenAwake();
   recordButton.textContent="■ STOP & SAVE VIDEO";
   recordStatus.textContent="🔴 Recording चालू • "+(fastMode?"FAST DOWNLOAD mode: छोटी फाइल, जल्दी डाउनलोड।":"HD mode: बेहतर clarity, बड़ी फाइल।")+" वीडियो और microphone audio सेव होंगे।";
  }catch(e){
