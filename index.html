@@ -117,7 +117,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
  </div>
  <div id="aiStatus">Camera बंद है। START REAR CAMERA + MIC दबाकर camera और microphone की अनुमति दें।</div>
  <div id="recordStatus" class="camera-note">Recording बंद है। रिकॉर्डिंग शुरू करने पर वीडियो के साथ फोन का microphone audio भी सेव होगा।</div>
- <a id="recordDownload" hidden style="color:#65dcff;font-size:12px;font-weight:bold" download="RC-PRO-GAMES-AVIATION-recording.webm">Download recording</a>
+ <a id="recordDownload" hidden style="display:inline-block;background:#087eae;color:#fff;padding:13px 18px;border-radius:8px;font-size:14px;font-weight:900;text-decoration:none;margin-top:8px;border:2px solid #55dfff" href="#" download="RC-PRO-GAMES-AVIATION-recording.webm">⬇ DOWNLOAD VIDEO</a>
  <div class="camera-note">AI कैमरे में airplane जैसी वस्तु पहचानने की कोशिश करेगा और बॉक्स दिखाएगा। दूर या बहुत छोटे विमान छूट सकते हैं। यह शुरुआती visual detection है—यह अकेले airline या flight number की पुष्टि नहीं करता।</div>
 </div>
 
@@ -674,6 +674,7 @@ function startPlaneRecording(){
   const recorderOptions={videoBitsPerSecond:fastMode?1800000:4000000,audioBitsPerSecond:96000};
   if(mimeType)recorderOptions.mimeType=mimeType;
   mediaRecorder=new MediaRecorder(recordingStream,recorderOptions);
+  mediaRecorder.onerror=e=>{recordStatus.textContent="Recording error: "+(e.error?.message||"Browser recording failed.");};
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
   mediaRecorder.onstop=()=>{
    if(compositeFrame)cancelAnimationFrame(compositeFrame);
@@ -684,8 +685,11 @@ function startPlaneRecording(){
     if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);
     lastRecordingUrl=URL.createObjectURL(blob);
     recordDownload.href=lastRecordingUrl;
+    recordDownload.download="RC-PRO-GAMES-AVIATION-"+new Date().toISOString().replace(/[:.]/g,"-")+".webm";
+    recordDownload.textContent="⬇ DOWNLOAD COMPLETE VIDEO";
     recordDownload.hidden=false;
-    recordStatus.textContent="✅ पूरी Recording तैयार है • "+(blob.size/1024/1024).toFixed(1)+" MB • Download recording दबाकर सेव करें।";
+    recordDownload.style.display="inline-block";
+    recordStatus.textContent="✅ वीडियो तैयार है ("+(blob.size/1024/1024).toFixed(1)+" MB)। नीचे नीले DOWNLOAD COMPLETE VIDEO बटन को दबाकर सेव करें।";
    }else{
     recordStatus.textContent="Recording file नहीं बनी। दोबारा कोशिश करें।";
    }
@@ -700,7 +704,9 @@ function startPlaneRecording(){
    }
   };
   recordDownload.hidden=true;
-  recordDownload.textContent="Download recording";
+  recordDownload.style.display="none";
+  recordDownload.removeAttribute("href");
+  recordDownload.textContent="⬇ DOWNLOAD VIDEO";
   mediaRecorder.start(1000);
   recordButton.textContent="■ STOP & SAVE VIDEO";
   recordStatus.textContent="🔴 Recording चालू • "+(fastMode?"FAST DOWNLOAD mode: छोटी फाइल, जल्दी डाउनलोड।":"HD mode: बेहतर clarity, बड़ी फाइल।")+" वीडियो और microphone audio सेव होंगे।";
