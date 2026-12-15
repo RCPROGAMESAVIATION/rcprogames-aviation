@@ -101,6 +101,13 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
   <button id="stopCamera" type="button">STOP CAMERA</button>
   <button id="recordButton" type="button" disabled style="background:#c51d32;border:2px solid #ff7b8a;padding:11px 14px;font-size:13px;min-height:42px">● START RECORDING</button>
  </div>
+ <div class="camera-controls" style="align-items:center;gap:8px;flex-wrap:wrap">
+  <label for="downloadMode" style="color:#8fe7ff;font-size:12px;font-weight:bold">VIDEO DOWNLOAD</label>
+  <select id="downloadMode" style="background:#102b3d;color:#fff;border:1px solid #168bb5;border-radius:6px;padding:9px;font-weight:bold">
+   <option value="fast" selected>FAST DOWNLOAD • छोटी फाइल</option>
+   <option value="hd">HD QUALITY • बेहतर clarity</option>
+  </select>
+ </div>
  <div class="camera-controls zoom-controls">
   <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
   <label for="cameraZoom">CAMERA ZOOM <b id="zoomValue">1.0×</b></label>
@@ -664,7 +671,10 @@ function startPlaneRecording(){
   const mimeTypes=["video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/webm"];
   const mimeType=mimeTypes.find(t=>MediaRecorder.isTypeSupported(t))||"";
   const recordingStream=makeBroadcastRecordingStream();
-  mediaRecorder=new MediaRecorder(recordingStream,mimeType?{mimeType}:undefined);
+  const fastMode=document.getElementById("downloadMode")?.value!=="hd";
+  const recorderOptions={videoBitsPerSecond:fastMode?1800000:4000000,audioBitsPerSecond:96000};
+  if(mimeType)recorderOptions.mimeType=mimeType;
+  mediaRecorder=new MediaRecorder(recordingStream,recorderOptions);
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
   mediaRecorder.onstop=()=>{
    if(compositeFrame)cancelAnimationFrame(compositeFrame);
@@ -692,7 +702,7 @@ function startPlaneRecording(){
   };
   mediaRecorder.start(1000);
   recordButton.textContent="■ STOP & SAVE VIDEO";
-  recordStatus.textContent="🔴 Recording चालू • वीडियो और phone microphone की आवाज़ रिकॉर्ड हो रही है।";
+  recordStatus.textContent="🔴 Recording चालू • "+(fastMode?"FAST DOWNLOAD mode: छोटी फाइल, जल्दी डाउनलोड।":"HD mode: बेहतर clarity, बड़ी फाइल।")+" वीडियो और microphone audio सेव होंगे।";
  }catch(e){recordStatus.textContent="Recording error: "+e.message;}
 }
 function stopPlaneRecording(){
