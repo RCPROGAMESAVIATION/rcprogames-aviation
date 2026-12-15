@@ -650,7 +650,6 @@ function drawBroadcastRecording(){
  ctx.fillStyle="#fff";ctx.font="bold 17px Arial";
  const brand="✈ RC PRO GAMES AVIATION  •  "+ticker;
  ctx.fillText(brand.slice(0,115),12,h-12);
- compositeFrame=requestAnimationFrame(drawBroadcastRecording);
 }
 function makeBroadcastRecordingStream(){
  compositeCanvas=document.createElement("canvas");
@@ -700,10 +699,17 @@ function startPlaneRecording(){
     aiStatus.textContent="कैमरा बंद है।";
    }
   };
+  recordDownload.hidden=true;
+  recordDownload.textContent="Download recording";
   mediaRecorder.start(1000);
   recordButton.textContent="■ STOP & SAVE VIDEO";
   recordStatus.textContent="🔴 Recording चालू • "+(fastMode?"FAST DOWNLOAD mode: छोटी फाइल, जल्दी डाउनलोड।":"HD mode: बेहतर clarity, बड़ी फाइल।")+" वीडियो और microphone audio सेव होंगे।";
- }catch(e){recordStatus.textContent="Recording error: "+e.message;}
+ }catch(e){
+  if(compositeFrame)cancelAnimationFrame(compositeFrame);
+  compositeFrame=null;
+  if(compositeStream){compositeStream.getTracks().forEach(t=>t.stop());compositeStream=null;}
+  recordStatus.textContent="Recording error: "+e.message;
+ }
 }
 function stopPlaneRecording(){
  if(mediaRecorder&&mediaRecorder.state==="recording"){
