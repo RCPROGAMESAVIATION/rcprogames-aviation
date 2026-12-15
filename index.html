@@ -158,6 +158,19 @@ AIRCRAFT FEED AUTO-UPDATE: 15 SECONDS • AIRPORT DATABASE REFRESH: 24 HOURS
 <script>
 "use strict";
 
+// Surface startup failures in the dashboard instead of leaving permanent loading labels.
+window.addEventListener("error",event=>{
+ const message="JAVASCRIPT ERROR: "+(event.message||"Unknown script error");
+ const status=document.getElementById("status");
+ if(status)status.textContent=message+" • PLEASE REFRESH";
+ const db=document.getElementById("dbstatus");
+ if(db&&db.textContent.includes("Loading"))db.textContent=message;
+});
+window.addEventListener("unhandledrejection",event=>{
+ const status=document.getElementById("status");
+ if(status)status.textContent="STARTUP / NETWORK ERROR: "+String(event.reason?.message||event.reason||"Unknown error")+" • RETRYING";
+});
+
 /* YOUR EXISTING LIVE AIRCRAFT WORKER */
 const API="https://dry-block-2524.ry3196718.workers.dev/";
 const ROUTE_API="https://api.adsbdb.com/v0/callsign/";
