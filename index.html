@@ -684,12 +684,30 @@ function startPlaneRecording(){
     const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||"video/webm"});
     if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);
     lastRecordingUrl=URL.createObjectURL(blob);
+    const fileExt=(blob.type||"").includes("mp4")?"mp4":"webm";
+    const fileName="RC-PRO-GAMES-AVIATION-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+fileExt;
     recordDownload.href=lastRecordingUrl;
-    recordDownload.download="RC-PRO-GAMES-AVIATION-"+new Date().toISOString().replace(/[:.]/g,"-")+".webm";
-    recordDownload.textContent="⬇ DOWNLOAD COMPLETE VIDEO";
+    recordDownload.download=fileName;
+    recordDownload.textContent="⬇ SAVE VIDEO TO PHONE";
     recordDownload.hidden=false;
     recordDownload.style.display="inline-block";
-    recordStatus.textContent="✅ वीडियो तैयार है ("+(blob.size/1024/1024).toFixed(1)+" MB)। नीचे नीले DOWNLOAD COMPLETE VIDEO बटन को दबाकर सेव करें।";
+    recordDownload.onclick=async ev=>{
+     if(navigator.share&&navigator.canShare&&window.File){
+      ev.preventDefault();
+      try{
+       const file=new File([blob],fileName,{type:blob.type||"video/webm"});
+       if(navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:"RC PRO GAMES AVIATION video"});
+        recordStatus.textContent="📲 Share menu खुल गया। Photos/Gallery उपलब्ध हो तो उसे चुनें; नहीं तो Save to device चुनें।";
+        return;
+       }
+      }catch(err){
+       if(err&&err.name==="AbortError")return;
+      }
+     }
+     recordStatus.textContent="⬇ डाउनलोड शुरू हो रहा है। Android में Downloads खोलें; Gallery में दिखना video format पर निर्भर करता है।";
+    };
+    recordStatus.textContent="✅ वीडियो तैयार है ("+(blob.size/1024/1024).toFixed(1)+" MB)। SAVE VIDEO TO PHONE दबाएँ। Share menu में Photos/Gallery चुनें, या डाउनलोड होने पर Downloads फ़ोल्डर देखें।";
    }else{
     recordStatus.textContent="Recording file नहीं बनी। दोबारा कोशिश करें।";
    }
