@@ -542,7 +542,7 @@ function card(p,route){
 
 /* Rear-camera AI object detection. This identifies the "airplane" object class only. */
 let skyStream=null, skyModel=null, skyDetecting=false, skyBusy=false;
-let mediaRecorder=null, recordedChunks=[], lastRecordingUrl=null;
+let mediaRecorder=null, recordedChunks=[], lastRecordingUrl=null, stopCameraAfterRecording=false;
 const recordButton=document.getElementById("recordButton");
 const recordStatus=document.getElementById("recordStatus");
 const recordDownload=document.getElementById("recordDownload");
@@ -591,7 +591,12 @@ async function startSkyCamera(){
 }
 function stopSkyCamera(){
  skyDetecting=false;
- if(mediaRecorder&&mediaRecorder.state==="recording")mediaRecorder.stop();
+ if(mediaRecorder&&mediaRecorder.state==="recording"){
+  stopCameraAfterRecording=true;
+  stopPlaneRecording();
+  aiStatus.textContent="वीडियो सेव हो रही है… फाइल पूरी होने के बाद कैमरा बंद होगा।";
+  return;
+ }
  if(skyStream){skyStream.getTracks().forEach(t=>t.stop());skyStream=null;}
  skyVideo.srcObject=null;skyCtx.clearRect(0,0,skyCanvas.width,skyCanvas.height);
  recordButton.disabled=true;
@@ -658,15 +663,28 @@ function startPlaneRecording(){
   mediaRecorder=new MediaRecorder(recordingStream,mimeType?{mimeType}:undefined);
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
   mediaRecorder.onstop=()=>{
-   if(!recordedChunks.length){recordStatus.textContent="Recording file नहीं बना।";return;}
-   const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||"video/webm"});
-   if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);
-   lastRecordingUrl=URL.createObjectURL(blob);
-   recordDownload.href=lastRecordingUrl;
-   recordDownload.hidden=false;
-   recordStatus.textContent="✅ Recording तैयार है • "+(blob.size/1024/1024).toFixed(1)+" MB • Download recording दबाकर सेव करें।";
+   if(compositeFrame)cancelAnimationFrame(compositeFrame);
+   compositeFrame=null;
+   if(compositeStream){compositeStream.getTracks().forEach(t=>{if(t!==skyStream?.getAudioTracks()?.[0])t.stop();});compositeStream=null;}
+   if(recordedChunks.length){
+    const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||"video/webm"});
+    if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);
+    lastRecordingUrl=URL.createObjectURL(blob);
+    recordDownload.href=lastRecordingUrl;
+    recordDownload.hidden=false;
+    recordStatus.textContent="✅ पूरी Recording तैयार है • "+(blob.size/1024/1024).toFixed(1)+" MB • Download recording दबाकर सेव करें।";
+   }else{
+    recordStatus.textContent="Recording file नहीं बनी। दोबारा कोशिश करें।";
+   }
    recordButton.textContent="● START RECORDING";
    recordButton.disabled=!skyStream;
+   if(stopCameraAfterRecording){
+    stopCameraAfterRecording=false;
+    if(skyStream){skyStream.getTracks().forEach(t=>t.stop());skyStream=null;}
+    skyVideo.srcObject=null;
+    recordButton.disabled=true;
+    aiStatus.textContent="कैमरा बंद है।";
+   }
   };
   mediaRecorder.start(1000);
   recordButton.textContent="■ STOP & SAVE VIDEO";
