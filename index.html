@@ -38,7 +38,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 .camera-title{font-size:14px;font-weight:bold;color:#65dcff;margin-bottom:8px}
 .camera-stage{position:relative;width:100%;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9}
 /* Broadcast-style double lower-third */
-.camera-stage{position:relative}.camera-brand-bug{position:absolute;top:14px;left:16px;right:auto;z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}.camera-brand-mark{width:76px;height:76px;display:block;filter:drop-shadow(0 2px 5px #000)}.camera-live-bug{background:#f00018;color:#fff;border-radius:10px;padding:7px 13px;font-weight:900;font-size:16px;letter-spacing:.3px;box-shadow:0 2px 8px #0008}@media(max-width:420px){.camera-brand-bug{top:10px;right:10px;gap:6px}.camera-brand-mark{width:58px;height:58px}.camera-live-bug{font-size:12px;padding:5px 9px}}
+.camera-stage{position:relative}.camera-brand-bug{position:absolute;top:14px;left:16px;right:auto;z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}.camera-brand-mark{width:76px;height:76px;display:block;filter:drop-shadow(0 2px 5px #000)}.camera-live-bug{background:#f00018;color:#fff;border-radius:10px;padding:7px 13px;font-weight:900;font-size:16px;letter-spacing:.3px;box-shadow:0 2px 8px #0008}@media(max-width:420px){.camera-brand-bug{top:10px;left:10px;right:auto;gap:6px}.camera-brand-mark{width:58px;height:58px}.camera-live-bug{font-size:12px;padding:5px 9px}}
 .broadcast-lower{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;gap:3px;padding:0 0 5px;pointer-events:none}
 .broadcast-main{display:grid;grid-template-columns:minmax(105px,17%) 1fr;min-height:48px;background:rgba(0,0,0,.97);border-top:2px solid #444;box-shadow:0 -2px 12px #0008}
 .broadcast-tag{background:linear-gradient(180deg,#55c9ff,#1598df);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:900;letter-spacing:.2px;line-height:1.15}.broadcast-tag .weather-place{font-size:clamp(7px,1vw,9px)}.broadcast-tag .weather-icon{font-size:clamp(15px,2vw,21px);line-height:1}.broadcast-tag .weather-temp{font-size:clamp(14px,2vw,20px);margin:2px 0}.broadcast-tag .weather-desc{font-size:clamp(7px,1vw,9px)}
@@ -589,11 +589,10 @@ function drawBroadcastRecording(){
  const ticker=read("broadcastTicker");
  // RC PRO logo and LIVE badge are burned into the recording.
  ctx.save();
- const cx=w-104,cy=100;
- ctx.beginPath();ctx.arc(cx,cy,58,0,Math.PI*2);ctx.fillStyle="#050505";ctx.fill();ctx.lineWidth=6;ctx.strokeStyle="#fff";ctx.stroke();
- ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="italic 900 36px Arial";ctx.fillText("RC",cx,cy+12);ctx.font="italic 900 33px Arial";ctx.fillText("PRO",cx,cy+43);
- ctx.fillStyle="#f00018";ctx.beginPath();ctx.roundRect(w-160,176,112,42,10);ctx.fill();
- ctx.fillStyle="#fff";ctx.font="900 22px Arial";ctx.fillText("◉ LIVE",w-104,204);
+ const logo=document.querySelector(".camera-brand-mark");
+ if(logo&&logo.complete&&logo.naturalWidth){ctx.drawImage(logo,24,24,116,116);}
+ ctx.fillStyle="#f00018";ctx.beginPath();ctx.roundRect(24,150,112,42,10);ctx.fill();
+ ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="900 22px Arial";ctx.fillText("◉ LIVE",80,178);
  ctx.restore();
  const y=h-116;
  ctx.fillStyle="rgba(0,0,0,.88)";ctx.fillRect(0,y,w,78);
