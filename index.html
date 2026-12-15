@@ -223,7 +223,7 @@ const airlineLogoFiles={
  "EVA Air":"Logo_EVA_Air.svg"
 };
 const airlineLogoByIata=new Map();
-fetch("https://raw.githubusercontent.com/dotmarn/Airlines/master/passenger.min.json")
+const airlineLogoReady=fetch("https://raw.githubusercontent.com/dotmarn/Airlines/master/passenger.min.json")
  .then(r=>r.ok?r.json():[])
  .then(rows=>rows.forEach(x=>{if(x.iata&&x.logo)airlineLogoByIata.set(String(x.iata).toUpperCase(),{name:x.name,url:x.logo});}))
  .catch(()=>{});
@@ -239,17 +239,19 @@ function canonicalAirline(code, airline, callsign){
 }
 function airlineBadgeMarkup(code, airline, callsign){
  const canonical=canonicalAirline(code,airline,callsign);
- const initials=(String(code||prefixOf(callsign)||"AIR").trim().slice(0,4)||"AIR");
+ const globalLogo=globalAirlineLogo(code);
  const file=airlineLogoFiles[canonical];
- if(!file){
-  return `<div class="logo"><span class="logo-fallback" style="display:grid">${esc(initials)}</span></div>`;
- }
- const src="https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file);
- return `<div class="logo"><img src="${src}" alt="${esc(canonical)} official logo" loading="lazy"
-  onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
-  <span class="logo-fallback">${esc(initials)}</span></div>`;
+ const initials=(String(canonical||airline||code||prefixOf(callsign)||"AIR").trim().split(/\\s+/).map(x=>x[0]).join("").slice(0,4).toUpperCase()||"AIR");
+ const src=globalLogo?.url||(file?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file):"");
+ const fallback=`<span class="logo-fallback" style="display:grid">${esc(initials)}</span>`;
+ if(!src)return `<div class="logo">${fallback}</div>`;
+ return `<div class="logo"><img src="${esc(src)}" alt="${esc(canonical||airline||"Airline")} logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">${fallback}</div>`;
 }
-function hydrateAirlineLogos(){ /* curated static logo assets load with each card */ }
+function hydrateAirlineLogos(){
+ document.querySelectorAll(".plane .logo img").forEach(img=>{
+  if(img.complete&&img.naturalWidth===0){img.style.display="none";if(img.nextElementSibling)img.nextElementSibling.style.display="grid";}
+ });
+}
 
 let headlineItems=[], headlineIndex=0, headlineTimer=null;
 function setRotatingHeadlines(planes,routes){
@@ -289,8 +291,9 @@ function setRotatingHeadlines(planes,routes){
    const file=airlineLogoFiles[item.airline],globalLogo=globalAirlineLogo(item.code);
    const code=(item.cs||"AIR").replace(/[^A-Z0-9]/g,"").slice(0,3)||"AIR";
    const src=globalLogo?.url||(file?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file):"");
-   if(src)logo.innerHTML='<img src="'+esc(src)+'" alt="'+esc(item.airline)+' logo" onerror="this.style.display=&quot;none&quot;">';
-   else logo.innerHTML='<span class="broadcast-airline-code">'+code+'</span>';
+   const initials=(item.airline||code).split(/\\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase();
+   if(src)logo.innerHTML='<img src="'+esc(src)+'" alt="'+esc(item.airline)+' logo" referrerpolicy="no-referrer" onerror="this.style.display=&quot;none&quot;;this.nextElementSibling.style.display=&quot;grid&quot;"><span class="broadcast-airline-code" style="display:none">'+esc(initials)+'</span>';
+   else logo.innerHTML='<span class="broadcast-airline-code">'+esc(initials||code)+'</span>';
   }
   if(routeEl)routeEl.textContent=item.origin+" → "+item.dest;
   if(typeEl)typeEl.textContent=item.model;
