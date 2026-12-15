@@ -41,12 +41,9 @@ h3{color:#65dcff;font-size:14px;margin:17px 2px 9px}
 .footer{text-align:center;color:#7694a9;font-size:10px;padding:14px;line-height:1.6}
 button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11px;font-weight:bold}
 
-.camera-box{margin:12px 0;background:#0b1b2a;border:1px solid #28516c;border-radius:12px;padding:12px}
-.camera-title{font-size:14px;font-weight:bold;color:#65dcff;margin-bottom:8px}
-.camera-stage{position:relative;width:100%;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9}
 /* Broadcast-style double lower-third */
 .camera-stage{position:relative}.camera-brand-bug{position:absolute;top:22px;left:auto;right:16px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}.camera-brand-mark{width:76px;height:76px;display:block;object-fit:contain;clip-path:circle(39% at 50% 39%);filter:drop-shadow(0 2px 5px #000)}@media(max-width:420px){.camera-brand-bug{top:17px;left:auto;right:10px;gap:6px}.camera-brand-mark{width:64px;height:64px;object-fit:contain;clip-path:circle(39% at 50% 39%)}}
-.broadcast-lower{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;gap:3px;padding:0 0 5px;pointer-events:none}
+.headline-box{margin:12px 0;background:#0b1b2a;border:1px solid #28516c;border-radius:12px;padding:10px;overflow:hidden}.headline-heading{font-size:12px;font-weight:900;color:#65dcff;margin-bottom:8px}.broadcast-lower{position:relative;left:auto;right:auto;bottom:auto;z-index:1;display:flex;flex-direction:column;gap:3px;padding:0;pointer-events:none}
 .broadcast-main{display:grid;grid-template-columns:minmax(105px,17%) 1fr;min-height:48px;background:rgba(0,0,0,.97);border-top:2px solid #444;box-shadow:0 -2px 12px #0008}
 .broadcast-tag{background:linear-gradient(180deg,#55c9ff,#1598df);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:900;letter-spacing:.2px;line-height:1.15}.broadcast-tag .weather-place{font-size:clamp(7px,1vw,9px)}.broadcast-tag .weather-icon{font-size:clamp(15px,2vw,21px);line-height:1}.broadcast-tag .weather-temp{font-size:clamp(14px,2vw,20px);margin:2px 0}.broadcast-tag .weather-desc{font-size:clamp(7px,1vw,9px)}
 .broadcast-fields{display:grid;grid-template-columns:1.1fr 1fr 1.35fr 1.1fr;align-items:center;gap:8px;padding:5px 10px;min-width:0}
@@ -63,17 +60,6 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
  .broadcast-scroll span{display:flex;width:100%;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding:0;opacity:1;transition:opacity .45s ease}.broadcast-ticker-logo{width:34px;height:25px;max-width:34px;flex:0 0 34px;object-fit:contain;background:#fff;border-radius:4px;padding:2px;display:block;align-self:center}.broadcast-ticker-code{display:inline-grid;place-items:center;min-width:34px;height:25px;padding:0 4px;background:#fff;color:#07547a;border-radius:4px;font-size:10px;font-weight:900;flex:0 0 34px;align-self:center}
 @media(max-width:520px){.broadcast-main{grid-template-columns:88px 1fr;min-height:46px}.broadcast-fields{grid-template-columns:1fr 1fr;gap:4px 8px;padding:4px 7px}.broadcast-field:nth-child(3),.broadcast-field:nth-child(4){display:none}.broadcast-secondary{height:27px}}
 
-#skyVideo,#skyCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#skyCanvas{pointer-events:none}
-#skyVideo,#skyCanvas{transform:scale(var(--camera-zoom,1));transform-origin:center center}
-.camera-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-.zoom-controls{align-items:center;background:#10283a;border:1px solid #24516a;border-radius:8px;padding:8px}
-.zoom-controls label{font-size:11px;font-weight:800;color:#bfeaff;white-space:nowrap}
-#cameraZoom{flex:1;min-width:90px;accent-color:#18b9ed}
-.zoom-controls button{min-width:36px;padding:8px 12px;font-size:16px}
-#recordButton{display:inline-block!important;visibility:visible!important}#recordButton:disabled{opacity:.55;cursor:not-allowed}
-.camera-note{font-size:10px;color:#b4cede;line-height:1.5;margin-top:8px}
-#aiStatus{font-size:11px;color:#a7d5eb;margin-top:8px}
 
 @media(max-width:420px){body{padding:8px}.brand{font-size:15px}.stats{gap:5px}.stat strong{font-size:18px}.logo{width:56px;height:50px;flex-basis:56px}}
 </style>
@@ -87,9 +73,8 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
 </div>
 
 
-<div class="camera-box">
- <div class="camera-title">🤖 AI SKY CAMERA • REAR CAMERA</div>
- <div class="camera-stage"><video id="skyVideo" autoplay muted playsinline></video><canvas id="skyCanvas"></canvas>
+<section class="headline-box">
+ <div class="headline-heading">✈ LIVE AIRCRAFT HEADLINE • PRISM BROWSER SOURCE</div>
   <div class="broadcast-lower">
    <div class="broadcast-main">
     <div class="broadcast-tag" id="broadcastStatus"><span class="weather-place">NOIDA WEATHER</span><span class="weather-icon" id="weatherIcon">☀️</span><b class="weather-temp" id="weatherTemp">--°C</b><span class="weather-desc" id="weatherDesc">LOADING</span></div>
@@ -102,31 +87,7 @@ button{background:#087eae;color:white;border:0;border-radius:7px;padding:8px 11p
    </div>
    <div class="broadcast-secondary"><div class="broadcast-secondary-label">LIVE SKY TRAFFIC</div><div class="broadcast-scroll"><span id="broadcastTicker">✈ RC PRO GAMES AVIATION • WAITING FOR AIRCRAFT DATA •</span></div></div>
   </div>
- </div>
- <div class="camera-controls">
-  <button id="startCamera" type="button">START REAR CAMERA + MIC</button>
-  <button id="stopCamera" type="button">STOP CAMERA</button>
-  <button id="recordButton" type="button" disabled style="background:#c51d32;border:2px solid #ff7b8a;padding:11px 14px;font-size:13px;min-height:42px">● START RECORDING</button>
- </div>
- <div class="camera-controls" style="align-items:center;gap:8px;flex-wrap:wrap">
-  <label for="downloadMode" style="color:#8fe7ff;font-size:12px;font-weight:bold">VIDEO DOWNLOAD</label>
-  <select id="downloadMode" style="background:#102b3d;color:#fff;border:1px solid #168bb5;border-radius:6px;padding:9px;font-weight:bold">
-   <option value="fast" selected>FAST DOWNLOAD • छोटी फाइल</option>
-   <option value="hd">HD QUALITY • बेहतर clarity</option>
-  </select>
- </div>
- <div class="camera-controls zoom-controls">
-  <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
-  <label for="cameraZoom">CAMERA ZOOM <b id="zoomValue">1.0×</b></label>
-  <input id="cameraZoom" type="range" min="1" max="5" step="0.1" value="1">
-  <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
-  <button id="zoomReset" type="button">RESET</button>
- </div>
- <div id="aiStatus">Camera बंद है। START REAR CAMERA + MIC दबाकर camera और microphone की अनुमति दें।</div>
- <div id="recordStatus" class="camera-note">Recording बंद है। रिकॉर्डिंग शुरू करने पर वीडियो के साथ फोन का microphone audio भी सेव होगा।</div>
- <a id="recordDownload" hidden style="display:inline-block;background:#087eae;color:#fff;padding:13px 18px;border-radius:8px;font-size:14px;font-weight:900;text-decoration:none;margin-top:8px;border:2px solid #55dfff" href="#" download="RC-PRO-GAMES-AVIATION-recording.webm">⬇ DOWNLOAD VIDEO</a>
- <div class="camera-note">AI कैमरे में airplane जैसी वस्तु पहचानने की कोशिश करेगा और बॉक्स दिखाएगा। दूर या बहुत छोटे विमान छूट सकते हैं। यह शुरुआती visual detection है—यह अकेले airline या flight number की पुष्टि नहीं करता।</div>
-</div>
+</section>
 
 <div class="stats">
  <div class="stat"><strong id="count">0</strong><small>AIRCRAFT</small></div>
@@ -153,8 +114,6 @@ LIVE ADS-B DATA • AIRPORT DATA: OURAIRPORTS • ROUTE LOOKUP: ADSBDB<br>
 AIRCRAFT FEED AUTO-UPDATE: 15 SECONDS • AIRPORT DATABASE REFRESH: 24 HOURS
 </div>
 
-<script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3"></script>
 <script>
 "use strict";
 
@@ -572,243 +531,6 @@ function card(p,route){
   </div>
  </article>`;
 }
-
-
-/* Rear-camera AI object detection. This identifies the "airplane" object class only. */
-let skyStream=null, skyModel=null, skyDetecting=false, skyBusy=false;
-let mediaRecorder=null, recordedChunks=[], lastRecordingUrl=null, stopCameraAfterRecording=false;
-let recordingWakeLock=null;
-async function keepScreenAwake(){
- if(!("wakeLock" in navigator))return false;
- try{
-  if(recordingWakeLock)await recordingWakeLock.release().catch(()=>{});
-  recordingWakeLock=await navigator.wakeLock.request("screen");
-  recordingWakeLock.addEventListener("release",()=>{recordingWakeLock=null;});
-  return true;
- }catch(e){recordingWakeLock=null;return false;}
-}
-async function releaseRecordingWakeLock(){
- if(recordingWakeLock){
-  try{await recordingWakeLock.release();}catch(e){}
-  recordingWakeLock=null;
- }
-}
-document.addEventListener("visibilitychange",()=>{
- if(document.visibilityState==="visible"&&mediaRecorder?.state==="recording")keepScreenAwake();
-});
-
-const recordButton=document.getElementById("recordButton");
-const recordStatus=document.getElementById("recordStatus");
-const recordDownload=document.getElementById("recordDownload");
-const skyVideo=document.getElementById("skyVideo");
-const skyCanvas=document.getElementById("skyCanvas");
-const skyCtx=skyCanvas.getContext("2d");
-const aiStatus=document.getElementById("aiStatus");
-const cameraZoom=document.getElementById("cameraZoom");
-const zoomValue=document.getElementById("zoomValue");
-let cameraZoomLevel=1;
-function setCameraZoom(value){
- cameraZoomLevel=Math.max(1,Math.min(5,Number(value)||1));
- cameraZoom.value=String(cameraZoomLevel);
- zoomValue.textContent=cameraZoomLevel.toFixed(1)+"×";
- document.querySelector(".camera-stage")?.style.setProperty("--camera-zoom",cameraZoomLevel);
-}
-cameraZoom.addEventListener("input",e=>setCameraZoom(e.target.value));
-document.getElementById("zoomIn").addEventListener("click",()=>setCameraZoom(cameraZoomLevel+0.2));
-document.getElementById("zoomOut").addEventListener("click",()=>setCameraZoom(cameraZoomLevel-0.2));
-document.getElementById("zoomReset").addEventListener("click",()=>setCameraZoom(1));
-function fitSkyCanvas(){
- if(!skyVideo.videoWidth||!skyVideo.videoHeight)return;
- skyCanvas.width=skyVideo.videoWidth;skyCanvas.height=skyVideo.videoHeight;
-}
-async function startSkyCamera(){
- try{
-  if(!navigator.mediaDevices?.getUserMedia)throw new Error("इस browser में camera API उपलब्ध नहीं है। HTTPS पर खोलें।");
-  aiStatus.textContent="Rear camera और microphone की अनुमति माँगी जा रही है…";
-  skyStream=await navigator.mediaDevices.getUserMedia({
-   audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},
-   video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}
-  });
-  const audioTracks=skyStream.getAudioTracks();
-  if(!audioTracks.length)throw new Error("Microphone audio नहीं मिला। Browser settings में Microphone permission Allow करें।");
-  skyVideo.srcObject=skyStream;await skyVideo.play();fitSkyCanvas();
-  recordButton.disabled=typeof MediaRecorder==="undefined";
-  recordStatus.textContent="🎙️ Microphone चालू • "+audioTracks.length+" audio track मिला। दूर के विमान की आवाज़ के लिए फोन का mic खुली जगह की तरफ रखें।";
-  aiStatus.textContent="Camera + microphone चालू हैं। AI मॉडल लोड हो रहा है…";
-  if(!skyModel){
-   if(!window.cocoSsd)throw new Error("AI model library लोड नहीं हुई। Internet connection जाँचें।");
-   skyModel=await cocoSsd.load({base:"lite_mobilenet_v2"});
-  }
-  skyDetecting=true;aiStatus.textContent="🤖 AI चालू • कैमरे में airplane खोज रहा है…";
-  detectSkyLoop();
- }catch(e){aiStatus.textContent="CAMERA / AI ERROR: "+e.message;}
-}
-function stopSkyCamera(){
- skyDetecting=false;
- if(mediaRecorder&&mediaRecorder.state==="recording"){
-  stopCameraAfterRecording=true;
-  stopPlaneRecording();
-  aiStatus.textContent="वीडियो सेव हो रही है… फाइल पूरी होने के बाद कैमरा बंद होगा।";
-  return;
- }
- if(skyStream){skyStream.getTracks().forEach(t=>t.stop());skyStream=null;}
- skyVideo.srcObject=null;skyCtx.clearRect(0,0,skyCanvas.width,skyCanvas.height);
- recordButton.disabled=true;
- recordStatus.textContent="Recording बंद है।";
- aiStatus.textContent="कैमरा बंद है।";
-}
-let compositeCanvas=null, compositeCtx=null, compositeFrame=null, compositeStream=null;
-function drawBroadcastRecording(){
- if(!compositeCanvas||!compositeCtx)return;
- // Schedule the next frame first so a temporarily-not-ready camera frame
- // never stops the recording animation loop.
- compositeFrame=requestAnimationFrame(drawBroadcastRecording);
- if(!skyVideo||skyVideo.readyState<2)return;
- const ctx=compositeCtx,w=compositeCanvas.width,h=compositeCanvas.height;
- ctx.drawImage(skyVideo,0,0,w,h);
- if(skyCanvas.width&&skyCanvas.height)ctx.drawImage(skyCanvas,0,0,w,h);
- const read=id=>document.getElementById(id)?.innerText?.trim()||"--";
- const weather=read("weatherTemp")+"  "+read("weatherDesc");
- const flight=read("broadcastFlight"),route=read("broadcastRoute"),type=read("broadcastType"),live=read("broadcastLive");
- const ticker=read("broadcastTicker");
- // RC PRO logo and LIVE badge are burned into the recording.
- ctx.save();
- const logo=document.querySelector(".camera-brand-mark");
- if(logo&&logo.complete&&logo.naturalWidth){ctx.drawImage(logo,24,24,116,116);}
- ctx.fillStyle="#f00018";ctx.fillRect(24,150,112,42);
- ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="900 22px Arial";ctx.fillText("◉ LIVE",80,178);
- ctx.restore();
- const y=h-116;
- ctx.fillStyle="rgba(0,0,0,.88)";ctx.fillRect(0,y,w,78);
- ctx.fillStyle="#159fe0";ctx.fillRect(0,y,205,78);
- ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 17px Arial";
- ctx.fillText("NOIDA WEATHER",102,y+20);
- ctx.font="bold 26px Arial";ctx.fillText(weather,102,y+51);
- ctx.textAlign="left";ctx.font="bold 18px Arial";
- ctx.fillText("AIRLINE / FLIGHT",225,y+22);
- ctx.fillText("ROUTE",610,y+22);
- ctx.fillText("AIRCRAFT",900,y+22);
- ctx.fillText("LIVE STATUS",1090,y+22);
- ctx.font="bold 23px Arial";ctx.fillText(flight.slice(0,27),225,y+54);
- ctx.fillText(route.slice(0,22),610,y+54);
- ctx.fillText(type.slice(0,18),900,y+54);
- ctx.fillText(live.slice(0,18),1090,y+54);
- ctx.fillStyle="#bd1828";ctx.fillRect(0,h-35,w,35);
- ctx.fillStyle="#fff";ctx.font="bold 17px Arial";
- const brand="✈ RC PRO GAMES AVIATION  •  "+ticker;
- ctx.fillText(brand.slice(0,115),12,h-12);
-}
-function makeBroadcastRecordingStream(){
- compositeCanvas=document.createElement("canvas");
- compositeCanvas.width=1280;compositeCanvas.height=720;
- compositeCtx=compositeCanvas.getContext("2d");
- drawBroadcastRecording();
- const videoStream=compositeCanvas.captureStream(25);
- const audioTrack=skyStream?.getAudioTracks()?.[0];
- if(audioTrack)videoStream.addTrack(audioTrack);
- compositeStream=videoStream;
- return videoStream;
-}
-function startPlaneRecording(){
- if(!skyStream){recordStatus.textContent="पहले START REAR CAMERA + MIC दबाएँ।";return;}
- if(typeof MediaRecorder==="undefined"){recordStatus.textContent="इस browser में recording support उपलब्ध नहीं है।";return;}
- try{
-  recordedChunks=[];
-  const mimeTypes=["video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/webm"];
-  const mimeType=mimeTypes.find(t=>MediaRecorder.isTypeSupported(t))||"";
-  const recordingStream=makeBroadcastRecordingStream();
-  const fastMode=document.getElementById("downloadMode")?.value!=="hd";
-  const recorderOptions={videoBitsPerSecond:fastMode?1800000:4000000,audioBitsPerSecond:96000};
-  if(mimeType)recorderOptions.mimeType=mimeType;
-  mediaRecorder=new MediaRecorder(recordingStream,recorderOptions);
-  mediaRecorder.onerror=e=>{recordStatus.textContent="Recording error: "+(e.error?.message||"Browser recording failed.");};
-  mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
-  mediaRecorder.onstop=()=>{
-   releaseRecordingWakeLock();
-   if(compositeFrame)cancelAnimationFrame(compositeFrame);
-   compositeFrame=null;
-   if(compositeStream){compositeStream.getTracks().forEach(t=>{if(t!==skyStream?.getAudioTracks()?.[0])t.stop();});compositeStream=null;}
-   if(recordedChunks.length){
-    const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||"video/webm"});
-    if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);
-    lastRecordingUrl=URL.createObjectURL(blob);
-    const fileExt=(blob.type||"").includes("mp4")?"mp4":"webm";
-    const fileName="RC-PRO-GAMES-AVIATION-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+fileExt;
-    recordDownload.href=lastRecordingUrl;
-    recordDownload.download=fileName;
-    recordDownload.textContent="⬇ SAVE VIDEO TO PHONE";
-    recordDownload.hidden=false;
-    recordDownload.style.display="inline-block";
-    recordDownload.onclick=()=>{
-     recordStatus.textContent="⬇ डाउनलोड शुरू हो रहा है। Chrome के Downloads में फाइल देखें; Gallery में WebM सपोर्ट फोन के अनुसार अलग हो सकता है।";
-    };
-    recordStatus.textContent="✅ वीडियो तैयार है ("+(blob.size/1024/1024).toFixed(1)+" MB)। SAVE VIDEO TO PHONE दबाएँ। Share menu में Photos/Gallery चुनें, या डाउनलोड होने पर Downloads फ़ोल्डर देखें।";
-   }else{
-    recordStatus.textContent="Recording file नहीं बनी। दोबारा कोशिश करें।";
-   }
-   recordButton.textContent="● START RECORDING";
-   recordButton.disabled=!skyStream;
-   if(stopCameraAfterRecording){
-    stopCameraAfterRecording=false;
-    if(skyStream){skyStream.getTracks().forEach(t=>t.stop());skyStream=null;}
-    skyVideo.srcObject=null;
-    recordButton.disabled=true;
-    aiStatus.textContent="कैमरा बंद है।";
-   }
-  };
-  recordDownload.hidden=true;
-  recordDownload.style.display="none";
-  recordDownload.removeAttribute("href");
-  recordDownload.textContent="⬇ DOWNLOAD VIDEO";
-  mediaRecorder.start(5000);
-  keepScreenAwake();
-  recordButton.textContent="■ STOP & SAVE VIDEO";
-  recordStatus.textContent="🔴 Recording चालू • "+(fastMode?"FAST DOWNLOAD mode: छोटी फाइल, जल्दी डाउनलोड।":"HD mode: बेहतर clarity, बड़ी फाइल।")+" वीडियो और microphone audio सेव होंगे।";
- }catch(e){
-  if(compositeFrame)cancelAnimationFrame(compositeFrame);
-  compositeFrame=null;
-  if(compositeStream){compositeStream.getTracks().forEach(t=>t.stop());compositeStream=null;}
-  recordStatus.textContent="Recording error: "+e.message;
- }
-}
-function stopPlaneRecording(){
- if(mediaRecorder&&mediaRecorder.state==="recording"){
-  mediaRecorder.stop();
-  recordButton.disabled=true;
-  recordStatus.textContent="Recording file तैयार हो रही है…";
- }
-}
-recordButton.addEventListener("click",()=>{
- if(mediaRecorder&&mediaRecorder.state==="recording")stopPlaneRecording();
- else startPlaneRecording();
-});
-async function detectSkyLoop(){
- if(!skyDetecting||skyBusy)return;
- if(skyVideo.readyState>=2&&skyModel){
-  skyBusy=true;
-  try{
-   fitSkyCanvas();
-   const predictions=await skyModel.detect(skyVideo,12,0.35);
-   skyCtx.clearRect(0,0,skyCanvas.width,skyCanvas.height);
-   const aircraft=predictions.filter(p=>p.class==="airplane");
-   skyCtx.lineWidth=Math.max(2,skyCanvas.width/400);
-   skyCtx.strokeStyle="#00e5ff";skyCtx.fillStyle="#00e5ff";
-   skyCtx.font="bold "+Math.max(14,skyCanvas.width/55)+"px Arial";
-   aircraft.forEach(p=>{
-    const [x,y,w,h]=p.bbox;skyCtx.strokeRect(x,y,w,h);
-    const label="AIRPLANE "+Math.round(p.score*100)+"%";
-    skyCtx.fillText(label,Math.max(2,x),Math.max(18,y-6));
-   });
-   aiStatus.textContent=aircraft.length?
-    "✈ "+aircraft.length+" airplane detection(s) • confidence "+Math.round(Math.max(...aircraft.map(p=>p.score))*100)+"%":
-    "AI चालू • अभी airplane detect नहीं हुआ। दूर का छोटा विमान पहचान में न आए।";
-  }catch(e){aiStatus.textContent="AI detection error: "+e.message;}
-  finally{skyBusy=false;}
- }
- if(skyDetecting)setTimeout(detectSkyLoop,900);
-}
-document.getElementById("startCamera").onclick=()=>startSkyCamera();
-document.getElementById("stopCamera").onclick=()=>stopSkyCamera();
 
 
 /* Live weather for Noida (near Sector 62); refresh every 10 minutes. */
